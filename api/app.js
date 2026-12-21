@@ -21,7 +21,6 @@ function connect() {
         db.collection('tokens').createIndex({ uid: 1 }),
         db.collection('limits').createIndex({ exp: 1 }, { expireAfterSeconds: 0 }),
         db.collection('attendance').createIndex({ pid: 1 }),
-        db.collection('surveys').createIndex({ uid: 1 }),
       ]);
       return db;
     })();
@@ -62,9 +61,6 @@ async function matches(p, stored) {
   const [salt, h] = (stored || DUMMY).split(':');
   return timingSafeEqual(await scrypt(p, salt, 64), Buffer.from(h, 'hex')) && !!stored;
 }
-const ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
-const tempPass = () => Array.from({ length: 10 }, () => ABC[randomInt(ABC.length)]).join('');
-
 async function limit(db, key, max, ms) {
   const w = Math.floor(Date.now() / ms);
   const r = await db.collection('limits').findOneAndUpdate({ _id: sha(key) + w }, { $inc: { n: 1 }, $setOnInsert: { exp: new Date((w + 1) * ms) } }, { upsert: true, returnDocument: 'after' });
@@ -77,51 +73,84 @@ async function issue(db, uid) {
 }
 const out = ({ _id, ...d }) => ({ id: _id, ...d });
 
+// بلا حساب: المحتوى العام فقط. قائمة الأسماء والحضور والتقييمات والأسئلة غير المجابة للإدارة وحدها.
 async function state(db, me) {
-  const admin = me.role === 'admin';
   const all = (c, q = {}, o) => db.collection(c).find(q, o).toArray();
   const [people, sessions, attendance, surveys, questions, library, quiz, open] = await Promise.all([
-    admin ? all('users', {}, { projection: { code: 1, cat: 1, role: 1, must: 1 } }) : [me],
-    all('sessions'), all('attendance', admin ? {} : { pid: me._id }), all('surveys', admin ? {} : { uid: me._id }),
-    all('questions'), all('library'), all('quiz'), all('checkins', { exp: { $gt: new Date() } }),
+    me ? all('users', { role: 'staff' }, { projection: { code: 1, cat: 1 } }) : [],
+    all('sessions'), me ? all('attendance') : [], me ? all('surveys') : [],
+    all('questions', me ? {} : { answer: { $ne: '' } }), all('library'), all('quiz'), all('checkins', { exp: { $gt: new Date() } }),
   ]);
   return {
-    me: { id: me._id, name: me.code, role: me.role, must: !!me.must },
-    people: people.map(p => ({ id: p._id, name: p.code, cat: p.cat, role: p.role, must: !!p.must })),
+    me: me && { id: me._id, name: me.code, must: !!me.must },
+    people: people.map(p => ({ id: p._id, name: p.code, cat: p.cat })),
     sessions: sessions.map(out), attendance: attendance.map(a => ({ id: a._id, sid: a.sid, pid: a.pid })),
-    // التقييمات تصل إلى المنظم بلا هوية صاحبها، وبترتيب لا يدل عليه
-    surveys: surveys.map(s => ({ id: sha(s._id + process.env.SETUP_KEY).slice(0, 16), sid: s.sid, rating: s.rating, note: s.note })).sort((a, b) => (a.id < b.id ? -1 : 1)),
+    surveys: surveys.map(s => ({ id: s._id, sid: s.sid, rating: s.rating, note: s.note })).sort((a, b) => (a.id < b.id ? -1 : 1)),
     questions: questions.map(out), library: library.map(out), quiz: quiz.map(out),
-    open: open.map(c => ({ sid: c._id, exp: +c.exp, ...(admin ? { code: c.code } : {}) })),
+    open: open.map(c => ({ sid: c._id, exp: +c.exp, ...(me ? { code: c.code } : {}) })),
   };
 }
 
 // أول دخول للإدارة: اسم المستخدم admin وكلمة المرور هي قيمة SETUP_KEY في Vercel، ثم يُطلب تغييرها.
-// يعمل مرة واحدة فقط، ما دام لا يوجد أي منظم.
+// كل قيمة تعمل مرة واحدة. إن نُسيت كلمة المرور: ضع قيمة جديدة في SETUP_KEY وأعد النشر ثم ادخل بها.
 async function firstAdmin(db, code, pass) {
-  const key = process.env.SETUP_KEY || '';
+  const key = process.env.SETUP_KEY || '', used = sha('setup:' + key), meta = db.collection('meta');
   if (code !== 'admin' || key.length < 16 || !timingSafeEqual(Buffer.from(sha(pass)), Buffer.from(sha(key)))) return null;
-  if (await db.collection('users').findOne({ role: 'admin' })) return null;
-  try { await db.collection('meta').insertOne({ _id: 'setup', at: new Date() }); } catch { return null; }
-  const u = { _id: newId(), code, cat: 2, role: 'admin', must: true, pass: await hash(pass) };
-  try { await db.collection('users').insertOne(u); } catch (e) { await db.collection('meta').deleteOne({ _id: 'setup' }); throw e; }
+  const old = await db.collection('users').findOne({ role: 'admin' }), m = await meta.findOne({ _id: 'setup' });
+  if (m ? !m.key || m.key === used : old) return null;
+  if (m) { if (!(await meta.findOneAndUpdate({ _id: 'setup', key: m.key }, { $set: { key: used } }))) return null; }
+  else { try { await meta.insertOne({ _id: 'setup', key: used }); } catch { return null; } }
+  const next = { code, cat: 2, role: 'admin', must: true, pass: await hash(pass) };
+  await db.collection('users').deleteMany({ code, role: 'staff' });
+  if (old) {
+    await db.collection('users').updateOne({ _id: old._id }, { $set: next });
+    await db.collection('tokens').deleteMany({ uid: old._id });
+    return { _id: old._id, ...next };
+  }
+  const u = { _id: newId(), ...next };
+  await db.collection('users').insertOne(u);
   return u;
 }
 
 const OPEN = {
+  // --- متاح للجميع بلا حساب ---
+  async ask(db, b, ip) {
+    await limit(db, 'ask:' + ip, 40, 36e5);
+    await db.collection('questions').insertOne({ _id: newId(), ...CLEAN.questions({ text: b.text, axis: b.axis }) }); // لا يُحفظ اسم السائل
+  },
+  async survey(db, b, ip) {
+    const sid = docId(b.sid), dev = typeof b.dev === 'string' && /^[a-z0-9]{12,40}$/.test(b.dev) ? b.dev : bad();
+    await limit(db, 'survey:' + ip, 200, 36e5);
+    await db.collection('surveys').replaceOne({ _id: sid.slice(0, 15) + '_' + sha(sid + dev).slice(0, 24) }, { sid, rating: int(b.rating, 1, 5), note: str(b.note, 2000) }, { upsert: true });
+  },
+  async checkin(db, b, ip) {
+    const sid = docId(b.sid), name = codeOf(b.name), code = str(b.code, 10, true);
+    await limit(db, 'checkip:' + ip, 300, 6e5);
+    await limit(db, 'check:' + name, 8, 6e5);
+    const c = await db.collection('checkins').findOne({ _id: sid, exp: { $gt: new Date() } });
+    if (!c) throw new Fail(409, 'checkin_closed');
+    if (c.code !== code) throw new Fail(403, 'wrong_code'); // قبل فحص الاسم، حتى لا تُكشف القائمة
+    const p = await db.collection('users').findOne({ code: name, role: 'staff' });
+    if (!p) throw new Fail(404, 'not_listed');
+    await mark(db, sid, p._id, true);
+  },
   async login(db, b, ip) {
     const code = codeOf(b.code);
     if (typeof b.password !== 'string' || b.password.length > 200) bad();
-    await limit(db, 'ip:' + ip, 300, 9e5);
-    await limit(db, 'login:' + code, 10, 9e5);
-    const u = (await db.collection('users').findOne({ code })) || (await firstAdmin(db, code, b.password));
-    if (!(await matches(b.password, u?.pass))) throw new Fail(401, 'wrong_login');
+    await limit(db, 'ip:' + ip, 100, 9e5);
+    // الحد لكل جهاز وشبكة، حتى لا يستطيع غريب قفل حساب الإدارة
+    await limit(db, 'login:' + ip + ':' + code, 10, 9e5);
+    await limit(db, 'loginall:' + code, 500, 9e5);
+    let u = await db.collection('users').findOne({ code, role: 'admin' });
+    if (!(await matches(b.password, u?.pass))) u = await firstAdmin(db, code, b.password);
+    if (!u) throw new Fail(401, 'wrong_login');
+    // يسجّل القيمة الحالية كمستخدمة، حتى تعمل الاستعادة بقيمة جديدة فقط
+    await db.collection('meta').updateOne({ _id: 'setup', key: { $exists: false } }, { $set: { key: sha('setup:' + (process.env.SETUP_KEY || '')) } });
     return { token: await issue(db, u._id) };
   },
 };
 
-const STAFF = {
-  state,
+const ACCOUNT = {
   async ping() {},
   async logout(db, me, b, token) { await db.collection('tokens').deleteOne({ _id: sha(token) }); },
   async password(db, me, b, token) {
@@ -131,30 +160,12 @@ const STAFF = {
     await db.collection('users').updateOne({ _id: me._id }, { $set: { pass: await hash(password(b.password)) }, $unset: { must: '' } });
     await db.collection('tokens').deleteMany({ uid: me._id, _id: { $ne: sha(token) } });
   },
-  async ask(db, me, b) {
-    await limit(db, 'ask:' + me._id, 20, 36e5);
-    await db.collection('questions').insertOne({ _id: newId(), ...CLEAN.questions({ text: b.text, axis: b.axis }) }); // لا يُحفظ اسم السائل
-  },
-  async survey(db, me, b) {
-    const sid = docId(b.sid);
-    await db.collection('surveys').replaceOne({ _id: sid + '_' + me._id }, { sid, uid: me._id, rating: int(b.rating, 1, 5), note: str(b.note, 2000) }, { upsert: true });
-  },
-  async checkin(db, me, b) {
-    const sid = docId(b.sid), code = str(b.code, 10, true);
-    await limit(db, 'check:' + me._id, 8, 6e5);
-    const c = await db.collection('checkins').findOne({ _id: sid, exp: { $gt: new Date() } });
-    if (!c) throw new Fail(409, 'checkin_closed');
-    if (c.code !== code) throw new Fail(403, 'wrong_code');
-    await mark(db, sid, me._id, true);
-  },
 };
 async function mark(db, sid, pid, on) {
   const _id = sid + '_' + pid;
   if (on) await db.collection('attendance').updateOne({ _id }, { $setOnInsert: { sid, pid, at: new Date() } }, { upsert: true });
   else await db.collection('attendance').deleteOne({ _id });
 }
-const notLastAdmin = async (db, id) => { if (!(await db.collection('users').findOne({ role: 'admin', _id: { $ne: id } }))) throw new Fail(409, 'last_admin'); };
-
 const ADMIN = {
   async save(db, me, b) {
     if (!Object.hasOwn(CLEAN, b.col)) bad();
@@ -162,12 +173,12 @@ const ADMIN = {
     await db.collection(b.col).replaceOne({ _id: docId(b.id) }, CLEAN[b.col](b.data), { upsert: true });
   },
   async del(db, me, b) {
-    if (!Object.hasOwn(CLEAN, b.col)) bad();
+    if (!Object.hasOwn(CLEAN, b.col) && b.col !== 'surveys') bad();
     await db.collection(b.col).deleteOne({ _id: docId(b.id) });
   },
   async att(db, me, b) {
     const pid = docId(b.pid);
-    if (b.on && !(await db.collection('users').findOne({ _id: pid }))) bad();
+    if (b.on && !(await db.collection('users').findOne({ _id: pid, role: 'staff' }))) bad();
     await mark(db, docId(b.sid), pid, b.on === true);
   },
   async open(db, me, b) {
@@ -176,35 +187,23 @@ const ADMIN = {
     else await db.collection('checkins').deleteOne({ _id });
   },
   async addPeople(db, me, b) {
-    if (!Array.isArray(b.codes) || !b.codes.length || b.codes.length > 50) bad('too_many_codes');
-    const cat = int(b.cat, 0, 4), codes = [...new Set(b.codes.map(codeOf))], added = [], skipped = [];
+    if (!Array.isArray(b.codes) || !b.codes.length || b.codes.length > 300) bad('too_many_codes');
+    const cat = int(b.cat, 0, 4), codes = [...new Set(b.codes.map(codeOf))];
+    let added = 0;
     for (const code of codes) {
-      const pin = tempPass();
-      try { await db.collection('users').insertOne({ _id: newId(), code, cat, role: 'staff', must: true, pass: await hash(pin) }); added.push({ code, pin }); }
-      catch (e) { if (e.code !== 11000) throw e; skipped.push(code); }
+      try { await db.collection('users').insertOne({ _id: newId(), code, cat, role: 'staff' }); added++; }
+      catch (e) { if (e.code !== 11000) throw e; }
     }
-    return { added, skipped };
+    return { added, skipped: codes.length - added };
   },
   async editPerson(db, me, b) {
-    const _id = docId(b.id), role = b.role === 'admin' ? 'admin' : 'staff';
-    if (role === 'staff') await notLastAdmin(db, _id);
-    try { await db.collection('users').updateOne({ _id }, { $set: { code: codeOf(b.code), cat: int(b.cat, 0, 4), role } }); }
+    try { await db.collection('users').updateOne({ _id: docId(b.id), role: 'staff' }, { $set: { code: codeOf(b.code), cat: int(b.cat, 0, 4) } }); }
     catch (e) { if (e.code === 11000) throw new Fail(409, 'code_taken'); throw e; }
-  },
-  async resetPerson(db, me, b) {
-    const _id = docId(b.id), pin = tempPass();
-    if (_id === me._id) bad('self');
-    const u = await db.collection('users').findOneAndUpdate({ _id }, { $set: { pass: await hash(pin), must: true } });
-    if (!u) bad();
-    await db.collection('tokens').deleteMany({ uid: _id });
-    return { added: [{ code: u.code, pin }], skipped: [] };
   },
   async delPerson(db, me, b) {
     const _id = docId(b.id);
-    if (_id === me._id) bad('self');
-    await notLastAdmin(db, _id);
-    await db.collection('users').deleteOne({ _id });
-    await Promise.all([db.collection('tokens').deleteMany({ uid: _id }), db.collection('attendance').deleteMany({ pid: _id }), db.collection('surveys').deleteMany({ uid: _id })]);
+    await db.collection('users').deleteOne({ _id, role: 'staff' });
+    await db.collection('attendance').deleteMany({ pid: _id });
   },
 };
 
@@ -226,15 +225,17 @@ export default async function handler(req, res) {
     const b = req.body;
     if (!b || typeof b !== 'object' || typeof b.action !== 'string') bad();
     const db = await connect(), ip = String(req.headers['x-real-ip'] || 'local');
-    if (Object.hasOwn(OPEN, b.action)) return send(200, await OPEN[b.action](db, b, ip));
+    if (Object.hasOwn(OPEN, b.action)) return send(200, (await OPEN[b.action](db, b, ip)) || { ok: true });
     const token = (/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '') || [])[1];
     const t = token && await db.collection('tokens').findOne({ _id: sha(token), exp: { $gt: new Date(), $lte: new Date(Date.now() + IDLE + 5000) } });
-    const me = t && await db.collection('users').findOne({ _id: t.uid });
+    const me = t && await db.collection('users').findOne({ _id: t.uid, role: 'admin' });
+    if (b.action === 'state' && !me) return send(200, await state(db, null));
     if (!me) return send(401, { error: 'signed_out' });
     // التحديث التلقائي لا يمدد الجلسة، بل نشاط المستخدم فقط
     if (b.active === true) await db.collection('tokens').updateOne({ _id: sha(token) }, { $set: { exp: new Date(Date.now() + IDLE) } });
     if (me.must && !['state', 'ping', 'password', 'logout'].includes(b.action)) throw new Fail(403, 'must_change');
-    const fn = Object.hasOwn(STAFF, b.action) ? STAFF[b.action] : me.role === 'admin' && Object.hasOwn(ADMIN, b.action) ? ADMIN[b.action] : null;
+    if (b.action === 'state') return send(200, await state(db, me));
+    const fn = Object.hasOwn(ACCOUNT, b.action) ? ACCOUNT[b.action] : Object.hasOwn(ADMIN, b.action) ? ADMIN[b.action] : null;
     if (!fn) throw new Fail(403, 'forbidden');
     return send(200, (await fn(db, me, b, token)) || { ok: true });
   } catch (e) {
