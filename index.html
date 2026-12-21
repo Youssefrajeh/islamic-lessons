@@ -71,6 +71,7 @@ h2{font-size:25px}.head>.row{width:100%}.head>.row>*{flex:1}
 dialog{margin:auto 0 0;width:100%;max-width:100%;max-height:90dvh;border-radius:20px 20px 0 0;padding:20px 16px 0}
 dialog .row{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-top:8px}dialog .row button{flex:1;min-height:50px}
 #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}
+.pw{display:block;position:relative}.pw input{padding-inline-end:84px}.pw button{position:absolute;inset-block:0;inset-inline-end:0;min-height:0;border:0;background:none;color:var(--act);font-weight:500;padding:0 14px}
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#0c2238;color:#fff;border-radius:10px;padding:8px 16px;display:none;gap:12px;align-items:center;z-index:20}#toast.on{display:flex}#toast button{background:none;border:0;color:#8fe3e6;font-weight:700}
 </style>
 <main class="band"><div class="in" id="view"></div></main>
@@ -171,7 +172,8 @@ const ax=i=>AX[i]?AX[i][0]:'عام';
 const checkPanel=s=>{const o=isOpen(s.id);return`<div class="empty" style="margin:0 0 20px">${o?`<p>رمز الحضور، اعرضه في القاعة:</p><p class="big" dir="ltr" style="letter-spacing:.12em;margin:10px 0">${E(o.code)}</p><p class="small mute">يُغلق تلقائيًا الساعة ${E(new Date(o.exp).toLocaleTimeString('ar-SY-u-nu-latn',{hour:'numeric',minute:'2-digit'}))}</p>${B('closecheck','إغلاق التسجيل',s.id)}`:`<p style="margin-bottom:12px">افتح التسجيل ليُدخل الحاضرون رمزًا من هواتفهم خلال ساعتين.</p>${B('opencheck','فتح تسجيل الحضور',s.id,'pri')}`}</div>`};
 const mine=s=>`<section><h3>حضوري</h3>${att(s.id,me.id)?'<div class="empty"><b>تم تسجيل حضورك في هذا اللقاء.</b></div>':isOpen(s.id)?`<div class="empty"><p style="margin-bottom:12px">أدخل الرمز المعروض في القاعة.</p>${BA('checkin','تسجيل حضوري',s.id,'pri')}</div>`:empty('لم يُفتح تسجيل الحضور بعد. يفتحه المنظم عند بدء اللقاء.')}</section>`;
 const account=()=>api?`<section style="margin-top:44px;border-top:1px solid var(--line);padding-top:18px"><p>حسابك: <b>${E(me.name)}</b> (${can?'منظم':'من الكوادر'})</p><div class="row" style="margin-top:10px">${BA('password','تغيير كلمة المرور')}<button type="button" data-act="logout">تسجيل الخروج</button></div></section>`:'';
-const field=(id,l,t,a='')=>`<label for="${id}" style="display:block;margin-top:14px;font-weight:500">${l}</label><input id="${id}" name="${id.slice(2)}" type="${t}" required ${a}>`;
+const eye=(id,x)=>`<span class="pw">${x}<button type="button" data-act="eye" data-id="${id}" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button></span>`;
+const field=(id,l,t,a='')=>{const x=`<input id="${id}" name="${id.slice(2)}" type="${t}" required ${a}>`;return`<label for="${id}" style="display:block;margin-top:14px;font-weight:500">${l}</label>${t==='password'?eye(id,x):x}`};
 const adm=()=>location.hash==='#admin';
 const GATE={
 login:()=>`<form id="gate" style="max-width:420px;margin:auto"><h2>${adm()?'دخول الإدارة':'تسجيل الدخول'}</h2><p class="mute">${adm()?'للمنظمين فقط.':'استخدم الرمز الذي أعطاك إياه المنظم.'}</p>${field('g-code',adm()?'اسم المستخدم':'الاسم أو الرقم الوظيفي','text','autocomplete="username" autocapitalize="none"')}${field('g-password','كلمة المرور','password','autocomplete="current-password"')}<p id="gerr" class="del" role="alert" style="margin-top:10px"></p><button class="pri" style="width:100%;margin-top:14px;min-height:50px">دخول</button><p style="text-align:center;margin-top:14px"><a class="lnk" style="display:inline-block;padding:10px" href="${adm()?'#sessions':'#admin'}">${adm()?'دخول الكوادر':'دخول الإدارة'}</a></p></form>`,
@@ -255,7 +257,7 @@ function open(k,id,vals){
   if(k==='quiz'&&rec.opts)rec.opts.forEach((o,i)=>rec['o'+i]=o);
   const fresh=!rec.id;form={k,id,rec};const v={...rec,...vals};
   $('#dt').textContent=d.t;$('#ferr').textContent='';
-  $('#flds').innerHTML=(d.msg?`<p>${d.msg}</p>`:'')+fs.map(([n,l,t])=>{const x=E(v[n]??''),a=`id="f-${n}" name="${n}"`;return`<label for="f-${n}">${l}</label>`+(Array.isArray(t)?`<select ${a}>${t.map(o=>`<option value="${o[0]}" ${String(v[n])===String(o[0])?'selected':''}>${o[1]}</option>`).join('')}</select>`:/area/.test(t)&&!(k==='person'&&!fresh)?`<textarea ${a} ${/req/.test(t)?'required':''}>${x}</textarea>`:`<input ${a} type="${/date|time|url/.test(t)?t:/pass/.test(t)?'password':'text'}" ${/req/.test(t)?'required':''} value="${x}">`)}).join('');
+  $('#flds').innerHTML=(d.msg?`<p>${d.msg}</p>`:'')+fs.map(([n,l,t])=>{const x=E(v[n]??''),a=`id="f-${n}" name="${n}"`;return`<label for="f-${n}">${l}</label>`+(Array.isArray(t)?`<select ${a}>${t.map(o=>`<option value="${o[0]}" ${String(v[n])===String(o[0])?'selected':''}>${o[1]}</option>`).join('')}</select>`:/area/.test(t)&&!(k==='person'&&!fresh)?`<textarea ${a} ${/req/.test(t)?'required':''}>${x}</textarea>`:(i=>/pass/.test(t)?eye('f-'+n,i):i)(`<input ${a} type="${/date|time|url/.test(t)?t:/pass/.test(t)?'password':'text'}" ${/req/.test(t)?'required':''} value="${x}">`))}).join('');
   $('#dlg').open||$('#dlg').showModal();
 }
 // قفل تمرير الصفحة ما دام النموذج مفتوحًا (يعمل على iPhone أيضًا)
@@ -280,6 +282,7 @@ $('#frm').onsubmit=async e=>{e.preventDefault();if(!form)return;
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch{toast('تعذّر النسخ من هذا المتصفح')}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const{act:a0,id}=b.dataset;
   if(F[a0])return open(a0,id);
+  if(a0==='eye'){const i=document.getElementById(id),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'إخفاء':'إظهار';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'إخفاء كلمة المرور':'إظهار كلمة المرور');return}
   if(a0==='retry')return boot();
   if(a0==='logout'){await call('logout').catch(()=>{});note('');return signOut()}
   if(a0==='copypins')return copy($('#f-pins').value);
@@ -296,7 +299,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.att)return;const{att:pid,sid}=t.dataset,on=t.checked;t.disabled=true;if(!await save('attendance',sid+'_'+pid,on?{sid,pid,at:Date.now()}:null))draw();else t.disabled=false});
 document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;draw()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='gate')return;e.preventDefault();
-  const v=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('button');btn.disabled=true;$('#gerr').textContent='';
+  const v=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('.pri');btn.disabled=true;$('#gerr').textContent='';
   try{const x=await call('login',v);last=Date.now();try{localStorage.setItem('durus-last',last)}catch{}setToken(x.token);note('');lastPw=v.password;sel='';await load();scrollTo(0,0)}catch(x){const g=$('#gerr');if(g)g.textContent=why(x);btn.disabled=false}});
 addEventListener('hashchange',()=>{find='';draw();scrollTo(0,0)});
 boot();
