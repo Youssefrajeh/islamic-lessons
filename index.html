@@ -45,9 +45,11 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:c
 .arc{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:18px calc(-1*max(5vw,16px)) 0;padding:4px max(5vw,16px) 0;gap:12px}.arc::-webkit-scrollbar{display:none}
 .a{flex:0 0 42%;max-width:180px;scroll-snap-align:center}.a>span{min-height:205px;padding-top:44px}
 }
+#who{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);font-size:14px}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who button{flex:none;border:0;background:none;color:var(--pom);font-weight:700;padding:6px 0}
 #note{background:var(--tile);padding:10px max(5vw,16px);font-size:14px}#note:empty{display:none}
 </style>
 <nav id="nav" aria-label="الأقسام"><a href="#admin" id="navadm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg>الإدارة</a><a href="#sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10M9 21v-8a3 3 0 0 1 6 0v8M2 21h20"/></svg>اللقاءات</a><a href="#people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20a6 6 0 0 1 12 0M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 12l2 2 4-4"/></svg>الحضور</a><a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>الأسئلة</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C10 4 6 4 3 5v13c3-1 7-1 9 2 2-3 6-3 9-2V5c-3-1-7-1-9 1"/></svg>المكتبة</a><a href="#quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6l1.500 1.500L7 4.500M3 12l1.500 1.500L7 10.500M3 18l1.500 1.500L7 16.500"/></svg>اختبار</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></svg>الخطة</a></nav>
+<div id="who" hidden><span></span><button type="button" data-act="logout">تسجيل الخروج</button></div>
 <div id="note" role="status"></div>
 <header class="band hero" id="hero"><div class="in"><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p><div class="arc" id="arc"></div></div></header>
 <style>
@@ -171,7 +173,7 @@ const head=(t,b='')=>`<div class="row sp head"><h2>${t}</h2><div class="row">${b
 const ax=i=>AX[i]?AX[i][0]:'عام';
 const checkPanel=s=>{const o=isOpen(s.id);return`<div class="empty" style="margin:0 0 20px">${o?`<p>رمز الحضور، اعرضه في القاعة:</p><p class="big" dir="ltr" style="letter-spacing:.12em;margin:10px 0">${E(o.code)}</p><p class="small mute">يُغلق تلقائيًا الساعة ${E(new Date(o.exp).toLocaleTimeString('ar-SY-u-nu-latn',{hour:'numeric',minute:'2-digit'}))}</p>${B('closecheck','إغلاق التسجيل',s.id)}`:`<p style="margin-bottom:12px">افتح التسجيل ليُدخل الحاضرون رمزًا من هواتفهم خلال ساعتين.</p>${B('opencheck','فتح تسجيل الحضور',s.id,'pri')}`}</div>`};
 const mine=s=>`<section><h3>حضوري</h3>${att(s.id,me.id)?'<div class="empty"><b>تم تسجيل حضورك في هذا اللقاء.</b></div>':isOpen(s.id)?`<div class="empty"><p style="margin-bottom:12px">أدخل الرمز المعروض في القاعة.</p>${BA('checkin','تسجيل حضوري',s.id,'pri')}</div>`:empty('لم يُفتح تسجيل الحضور بعد. يفتحه المنظم عند بدء اللقاء.')}</section>`;
-const account=()=>api?`<section style="margin-top:44px;border-top:1px solid var(--line);padding-top:18px"><p>حسابك: <b>${E(me.name)}</b> (${can?'منظم':'من الكوادر'})</p><div class="row" style="margin-top:10px">${BA('password','تغيير كلمة المرور')}<button type="button" data-act="logout">تسجيل الخروج</button></div></section>`:'';
+const account=()=>api?`<section style="margin-top:44px;border-top:1px solid var(--line);padding-top:18px"><p>حسابك: <b>${E(me.name)}</b> (${can?'منظم':'من الكوادر'})</p><div class="row" style="margin-top:10px">${BA('password','تغيير كلمة المرور')}</div></section>`:'';
 const eye=(id,x)=>`<span class="pw">${x}<button type="button" data-act="eye" data-id="${id}" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button></span>`;
 const field=(id,l,t,a='')=>{const x=`<input id="${id}" name="${id.slice(2)}" type="${t}" required ${a}>`;return`<label for="${id}" style="display:block;margin-top:14px;font-weight:500">${l}</label>${t==='password'?eye(id,x):x}`};
 const adm=()=>location.hash==='#admin';
@@ -218,7 +220,7 @@ plan(){return`<h2>خطة العمل</h2><p style="max-width:70ch;margin-top:10px
 const view=()=>{const h=location.hash.slice(1);return h==='admin'||!h?(api&&can?'admin':'sessions'):V[h]?h:'sessions'};
 function draw(){
   const v=view(),f=document.activeElement?.id,pos=f==='find'?$('#find').selectionStart:0;
-  $('#nav').hidden=!!gate;$('#navadm').hidden=!(api&&can);$('#nav').classList.toggle('adm',api&&can);if(gate){$('#hero').hidden=true;$('#view').innerHTML=GATE[gate]();return}
+  $('#nav').hidden=!!gate;$('#who').hidden=!(api&&me&&!gate);$('#who span').textContent=me?me.name+(can?' (منظم)':''):'';$('#navadm').hidden=!(api&&can);$('#nav').classList.toggle('adm',api&&can);if(gate){$('#hero').hidden=true;$('#view').innerHTML=GATE[gate]();return}
   if(!sel)sel=(upcoming()||sess()[0]).id;
   $('#hero').hidden=v!=='sessions';
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
