@@ -40,17 +40,19 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 @media(max-width:760px){
 nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:0 4px env(safe-area-inset-bottom,0px);border:0;border-top:1px solid var(--line);background:var(--card)}
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 8px;font-size:13px;line-height:1.4;border:0;border-top:3px solid transparent;color:var(--mute)}nav a[aria-current]{color:var(--act)}
-nav svg{display:block}body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .hero{padding-top:20px}.hero h1{font-size:28px}#sub{display:none}
 .arc{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:18px calc(-1*max(5vw,16px)) 0;padding:4px max(5vw,16px) 0;gap:12px}.arc::-webkit-scrollbar{display:none}
 .a{flex:0 0 42%;max-width:180px;scroll-snap-align:center}.a>span{min-height:205px;padding-top:44px}
 }
 #note{background:var(--tile);padding:10px max(5vw,16px);font-size:14px}#note:empty{display:none}
 </style>
-<nav id="nav" aria-label="الأقسام"><a href="#sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10M9 21v-8a3 3 0 0 1 6 0v8M2 21h20"/></svg>اللقاءات</a><a href="#people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20a6 6 0 0 1 12 0M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 12l2 2 4-4"/></svg>الحضور</a><a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>الأسئلة</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C10 4 6 4 3 5v13c3-1 7-1 9 2 2-3 6-3 9-2V5c-3-1-7-1-9 1"/></svg>المكتبة</a><a href="#quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6l1.500 1.500L7 4.500M3 12l1.500 1.500L7 10.500M3 18l1.500 1.500L7 16.500"/></svg>اختبار</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></svg>الخطة</a></nav>
+<nav id="nav" aria-label="الأقسام"><a href="#admin" id="navadm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg>الإدارة</a><a href="#sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10M9 21v-8a3 3 0 0 1 6 0v8M2 21h20"/></svg>اللقاءات</a><a href="#people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20a6 6 0 0 1 12 0M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 12l2 2 4-4"/></svg>الحضور</a><a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>الأسئلة</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C10 4 6 4 3 5v13c3-1 7-1 9 2 2-3 6-3 9-2V5c-3-1-7-1-9 1"/></svg>المكتبة</a><a href="#quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6l1.500 1.500L7 4.500M3 12l1.500 1.500L7 10.500M3 18l1.500 1.500L7 16.500"/></svg>اختبار</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></svg>الخطة</a></nav>
 <div id="note" role="status"></div>
 <header class="band hero" id="hero"><div class="in"><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p><div class="arc" id="arc"></div></div></header>
 <style>
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 32px}.kpi a{background:var(--tile);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}.kpi b{display:block;font:700 40px/1.15 "Reem Kufi",sans-serif}.kpi .hot{background:var(--deep);color:#fff}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);margin-top:20px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}.facts dt{font-size:14px;color:var(--mute)}.facts dd{margin:0;font-weight:700}
 .chk{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line);cursor:pointer}.chk input{width:24px;height:24px;accent-color:#2a9aa5}.chk span{flex:1}
@@ -86,17 +88,17 @@ const RISK=[['ضعف الحضور','التنسيق مع الإدارة لتحد�
 const TYPES=['مقطع','نشرة شهرية','كتيب','رسالة توجيهية'];
 // ===== التخزين: واجهة MongoDB إن كانت مضبوطة، وإلا فهذا المتصفح فقط =====
 const COLS=['sessions','people','attendance','surveys','questions','library','quiz'],D=Object.fromEntries(COLS.map(c=>[c,[]]));
-let ready=false,can=true,api=false,me=null,gate='',token='',writes=0,lastState='',sel='',pick={},find='',form=null,shown='';
+let ready=false,can=true,api=false,me=null,gate='',token='',writes=0,lastState='',lastPw='',sel='',pick={},find='',form=null,shown='';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const note=t=>$('#note').textContent=t;
-const ERR={too_many:'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.',wrong_login:'الرمز أو كلمة المرور غير صحيحة.',wrong_key:'مفتاح الإعداد غير صحيح.',setup_key_missing:'أضف SETUP_KEY (16 حرفًا على الأقل) في إعدادات Vercel ثم أعد النشر.',already_setup:'تم إنشاء المنظم سابقًا. سجّل الدخول.',weak_password:'كلمة المرور 8 أحرف على الأقل.',same_password:'اختر كلمة مرور مختلفة عن الحالية.',wrong_password:'كلمة المرور الحالية غير صحيحة.',checkin_closed:'تسجيل الحضور مغلق لهذا اللقاء.',wrong_code:'رمز الحضور غير صحيح.',last_admin:'يجب أن يبقى منظم واحد على الأقل.',code_taken:'هذا الرمز مستخدم.',too_many_codes:'أضف من 1 إلى 50 رمزًا في المرة الواحدة.',self:'لا يمكنك فعل ذلك بحسابك.',forbidden:'لا تملك صلاحية هذا الإجراء.',must_change:'غيّر كلمة المرور المؤقتة أولًا.',db_auth:'رفضت MongoDB اسم المستخدم أو كلمة المرور. صحّح MONGODB_URI في Vercel ثم أعد النشر.',db_network:'لا يستطيع الخادم الوصول إلى MongoDB. أضف 0.0.0.0/0 في Network Access في Atlas، وتأكد أن Cluster يعمل.',db_uri:'رابط MONGODB_URI غير صحيح. راجعه في Vercel ثم أعد النشر.',server:'تعذّر الوصول إلى قاعدة البيانات. أعد المحاولة بعد قليل.',offline:'لا يوجد اتصال. تحقق من الإنترنت ثم أعد المحاولة.'};
+const ERR={too_many:'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.',wrong_login:'الرمز أو كلمة المرور غير صحيحة.',weak_password:'كلمة المرور 8 أحرف على الأقل.',same_password:'اختر كلمة مرور مختلفة عن الحالية.',wrong_password:'كلمة المرور الحالية غير صحيحة.',checkin_closed:'تسجيل الحضور مغلق لهذا اللقاء.',wrong_code:'رمز الحضور غير صحيح.',last_admin:'يجب أن يبقى منظم واحد على الأقل.',code_taken:'هذا الرمز مستخدم.',too_many_codes:'أضف من 1 إلى 50 رمزًا في المرة الواحدة.',self:'لا يمكنك فعل ذلك بحسابك.',forbidden:'لا تملك صلاحية هذا الإجراء.',must_change:'غيّر كلمة المرور المؤقتة أولًا.',db_auth:'رفضت MongoDB اسم المستخدم أو كلمة المرور. صحّح MONGODB_URI في Vercel ثم أعد النشر.',db_network:'لا يستطيع الخادم الوصول إلى MongoDB. أضف 0.0.0.0/0 في Network Access في Atlas، وتأكد أن Cluster يعمل.',db_uri:'رابط MONGODB_URI غير صحيح. راجعه في Vercel ثم أعد النشر.',server:'تعذّر الوصول إلى قاعدة البيانات. أعد المحاولة بعد قليل.',offline:'لا يوجد اتصال. تحقق من الإنترنت ثم أعد المحاولة.'};
 const why=e=>ERR[e?.code]||'لم تُقبل البيانات. راجعها ثم أعد المحاولة.';
 async function call(action,o={}){
   let x,j=null;
   try{x=await fetch('/api/app',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({...o,action})})}catch{throw{code:'offline'}}
   try{j=await x.json()}catch{}
   if(x.ok&&j)return j;
-  if(j?.error==='signed_out'){signOut(j.setup?'setup':'login')}
+  if(j?.error==='signed_out'){signOut()}
   throw{code:j?.error||(x.status===404||x.status===405?'no_api':'server')};
 }
 const setToken=t=>{token=t;try{t?localStorage.setItem('durus-token',t):localStorage.removeItem('durus-token')}catch{}};
@@ -104,7 +106,7 @@ function signOut(g='login'){setToken('');me=null;gate=g;lastState='';for(const c
 function apply(st){
   const k=JSON.stringify(st);ready=true;gate='';if(k===lastState)return;lastState=k;
   for(const c of COLS)D[c]=st[c]||[];D.open=st.open;me=st.me;can=me.role==='admin';draw();
-  if(me.must&&!$('#dlg').open)open('password');
+  if(me.must&&!$('#dlg').open)open('password','',lastPw?{old:lastPw}:null);else if(!me.must)lastPw='';
 }
 async function load(){const w=writes,st=await call('state');if(w===writes)apply(st);else return load()}
 const poll=()=>{if(api&&token&&!gate&&!document.hidden&&!$('#dlg').open)load().then(()=>note(''),e=>{if(e.code!=='signed_out')note(why(e))})};
@@ -158,12 +160,22 @@ const checkPanel=s=>{const o=isOpen(s.id);return`<div class="empty" style="margi
 const mine=s=>`<section><h3>حضوري</h3>${att(s.id,me.id)?'<div class="empty"><b>تم تسجيل حضورك في هذا اللقاء.</b></div>':isOpen(s.id)?`<div class="empty"><p style="margin-bottom:12px">أدخل الرمز المعروض في القاعة.</p>${BA('checkin','تسجيل حضوري',s.id,'pri')}</div>`:empty('لم يُفتح تسجيل الحضور بعد. يفتحه المنظم عند بدء اللقاء.')}</section>`;
 const account=()=>api?`<section style="margin-top:44px;border-top:1px solid var(--line);padding-top:18px"><p>حسابك: <b>${E(me.name)}</b> (${can?'منظم':'من الكوادر'})</p><div class="row" style="margin-top:10px">${BA('password','تغيير كلمة المرور')}<button type="button" data-act="logout">تسجيل الخروج</button></div></section>`:'';
 const field=(id,l,t,a='')=>`<label for="${id}" style="display:block;margin-top:14px;font-weight:500">${l}</label><input id="${id}" name="${id.slice(2)}" type="${t}" required ${a}>`;
+const adm=()=>location.hash==='#admin';
 const GATE={
-login:()=>`<form id="gate" style="max-width:420px;margin:auto"><h2>تسجيل الدخول</h2><p class="mute">استخدم الرمز الذي أعطاك إياه المنظم.</p>${field('g-code','الاسم أو الرقم الوظيفي','text','autocomplete="username" autocapitalize="none"')}${field('g-password','كلمة المرور','password','autocomplete="current-password"')}<p id="gerr" class="del" role="alert" style="margin-top:10px"></p><button class="pri" style="width:100%;margin-top:14px;min-height:50px">دخول</button></form>`,
-setup:()=>`<form id="gate" style="max-width:420px;margin:auto"><h2>إنشاء حساب المنظم</h2><p class="mute">خطوة واحدة لأول مرة فقط.</p>${field('g-key','مفتاح الإعداد (SETUP_KEY من Vercel)','password','autocomplete="off"')}${field('g-code','اسم أو رمز المنظم','text','autocomplete="username" autocapitalize="none"')}${field('g-password','كلمة مرور جديدة (8 أحرف على الأقل)','password','autocomplete="new-password" minlength="8"')}<p id="gerr" class="del" role="alert" style="margin-top:10px"></p><button class="pri" style="width:100%;margin-top:14px;min-height:50px">إنشاء الحساب</button></form>`,
+login:()=>`<form id="gate" style="max-width:420px;margin:auto"><h2>${adm()?'دخول الإدارة':'تسجيل الدخول'}</h2><p class="mute">${adm()?'للمنظمين فقط.':'استخدم الرمز الذي أعطاك إياه المنظم.'}</p>${field('g-code',adm()?'اسم المستخدم':'الاسم أو الرقم الوظيفي','text','autocomplete="username" autocapitalize="none"')}${field('g-password','كلمة المرور','password','autocomplete="current-password"')}<p id="gerr" class="del" role="alert" style="margin-top:10px"></p><button class="pri" style="width:100%;margin-top:14px;min-height:50px">دخول</button><p style="text-align:center;margin-top:14px"><a class="lnk" style="display:inline-block;padding:10px" href="${adm()?'#sessions':'#admin'}">${adm()?'دخول الكوادر':'دخول الإدارة'}</a></p></form>`,
 retry:()=>`<div class="empty"><p style="margin-bottom:12px">تعذّر تحميل البيانات.</p><button type="button" class="pri" data-act="retry">إعادة المحاولة</button></div>`};
 // ===== الأقسام =====
 const V={
+admin(){
+  const S=sess(),held=S.filter(s=>nAtt(s.id)),P=D.people,Q=D.questions.filter(q=>!q.answer),sv=D.surveys,wait=P.filter(p=>p.must),n=upcoming()||S[0];
+  const rate=pct(held.reduce((t,s)=>t+nAtt(s.id),0),held.length*P.length),avg=sv.length?(sv.reduce((t,x)=>t+(+x.rating||0),0)/sv.length).toFixed(1):'-';
+  return head('لوحة الإدارة',B('person','إضافة كوادر','','pri')+B('addsess','إضافة لقاء'))+`<p class="mute">أهلًا ${E(me.name)}</p>
+  <div class="kpi"><a href="#people"><b>${P.length}</b>عدد الحسابات</a><a href="#people"><b>${held.length?rate+'%':'-'}</b>متوسط الحضور</a><a href="#questions" class="${Q.length?'hot':''}"><b>${Q.length}</b>أسئلة بلا إجابة</a><a href="#sessions"><b>${avg}</b>متوسط التقييم من 5</a></div>
+  <div class="two" style="margin-top:0"><section><h3>اللقاء القادم</h3><p style="margin:8px 0 16px"><b>${E(n.title)}</b><br><span class="mute">${E(fmt(n.date,1))}${n.time?'، '+E(n.time):''}، ${E(n.place)}</span></p>${checkPanel(n)}<div class="row">${B('edit','تعديل اللقاء',n.id)}<button type="button" data-act="invite" data-id="${E(n.id)}">نسخ دعوة</button></div>
+  <h3 style="margin-top:32px">الحضور في كل لقاء</h3>${held.length?held.map(s=>bar(s.title,nAtt(s.id),P.length)).join(''):'<p class="mute">تظهر النسب بعد تسجيل أول حضور.</p>'}</section>
+  <section><h3>أسئلة تنتظر الإجابة</h3>${Q.length?`<ul class="list">${Q.slice(0,5).map(q=>`<li>${E(q.text)}<div>${B('answer','كتابة الإجابة',q.id,'lnk')}</div></li>`).join('')}</ul>${Q.length>5?'<a class="btn" href="#questions">عرض كل الأسئلة</a>':''}`:'<p class="mute">لا أسئلة معلّقة.</p>'}
+  <h3 style="margin-top:32px">لم يدخلوا بعد</h3>${wait.length?`<p class="mute">${wait.length} من ${P.length}: ${E(wait.slice(0,12).map(p=>p.name).join('، '))}${wait.length>12?'…':''}</p>`:'<p class="mute">دخل الجميع إلى حساباتهم.</p>'}
+  <h3 style="margin-top:32px">إدارة المحتوى</h3><div class="row" style="margin-top:10px">${B('lib','إضافة مادة للمكتبة')}${B('quiz','إضافة سؤال اختبار')}<button type="button" data-act="report">نسخ تقرير الحضور</button><a class="btn" href="#plan">خطة العمل</a></div></section></div>${account()}`},
 sessions(){
   const s=sess().find(x=>x.id===sel)||sess()[0],sv=D.surveys.filter(x=>x.sid===s.id),avg=sv.length?(sv.reduce((t,x)=>t+(+x.rating||0),0)/sv.length).toFixed(1):'';
   return head(E(s.title),B('edit','تعديل اللقاء',s.id)+`<button type="button" data-act="invite" data-id="${E(s.id)}">نسخ دعوة</button>`)+
@@ -189,10 +201,10 @@ quiz(){
   const done=D.quiz.filter(q=>q.id in pick),ok=done.filter(q=>pick[q.id]===+q.correct).length;
   return head('اختبارات قصيرة',B('quiz','إضافة سؤال','','pri'))+(D.quiz.length?`<p>${done.length?`أجبت عن ${done.length} من ${D.quiz.length}، والصحيح ${ok}. <button type="button" class="lnk" data-act="reset">إعادة الاختبار</button>`:'اختر إجابة لتعرف النتيجة مباشرة.'}</p><ul class="list">${D.quiz.map(q=>`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3>${(q.opts||[]).map((o,i)=>{const p=pick[q.id],a=p!=null;return`<button type="button" class="opt ${a&&i===+q.correct?'ok':a&&p===i?'no':''}" data-act="pick" data-id="${E(q.id)}" data-i="${i}" ${a?'disabled':''}>${E(o)}${a&&i===+q.correct?' (الإجابة الصحيحة)':a&&p===i?' (إجابتك)':''}</button>`}).join('')}<div>${B('quiz','تعديل',q.id,'lnk')}${B('del','حذف','quiz/'+q.id,'lnk del')}</div></li>`).join('')}</ul>`:empty('لا توجد أسئلة بعد. يضيف المحاضر أسئلة كل محور، ثم يختبر الحاضرون فهمهم.'))},
 plan(){return`<h2>خطة العمل</h2><p style="max-width:70ch;margin-top:10px">تأتي هذه الخطة بهدف تعزيز الوعي الشرعي والأخلاقي لدى العاملين في الشؤون الطبية، بما ينعكس إيجابًا على أدائهم المهني، ويعزز روح الانضباط، الرحمة، واحترام القيم الإسلامية في التعامل مع المرضى والزملاء.</p><div class="axes">${PLAN.map(p=>`<div><h3>${p[0]}</h3><ul class="pl">${p[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}<div><h3>المخاطر وطرق معالجتها</h3>${RISK.map(r=>`<p style="margin-top:12px"><b class="del">${r[0]}</b><br>${r[1]}</p>`).join('')}</div></div><p style="max-width:70ch;margin-top:32px">تهدف هذه الخطة إلى بناء بيئة عمل صحية تجمع بين المهنية الطبية والقيم الشرعية، بما يعزز جودة الخدمة المقدمة للمرضى ويرفع مستوى الانسجام داخل المشفى العسكري.</p>`}};
-const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'sessions';
+const view=()=>{const h=location.hash.slice(1);return h==='admin'||!h?(api&&can?'admin':'sessions'):V[h]?h:'sessions'};
 function draw(){
   const v=view(),f=document.activeElement?.id,pos=f==='find'?$('#find').selectionStart:0;
-  $('#nav').hidden=!!gate;if(gate){$('#hero').hidden=true;$('#view').innerHTML=GATE[gate]();return}
+  $('#nav').hidden=!!gate;$('#navadm').hidden=!(api&&can);$('#nav').classList.toggle('adm',api&&can);if(gate){$('#hero').hidden=true;$('#view').innerHTML=GATE[gate]();return}
   if(!sel)sel=(upcoming()||sess()[0]).id;
   $('#hero').hidden=v!=='sessions';
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -238,7 +250,7 @@ function open(k,id,vals){
 let lockY=0;const lockOb=new MutationObserver(()=>{const o=$('#dlg').open,st=document.body.style;if(o===(st.position==='fixed'))return;
   if(o){lockY=scrollY;Object.assign(st,{position:'fixed',top:-lockY+'px',insetInline:'0',width:'100%'})}else{Object.assign(st,{position:'',top:'',insetInline:'',width:''});scrollTo(0,lockY)}});
 lockOb.observe($('#dlg'),{attributes:true,attributeFilter:['open']});
-$('#cancel').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>{form=null;$('#flds').innerHTML='';if(api&&me?.must)setTimeout(()=>me?.must&&!$('#dlg').open&&open('password'),0)});
+$('#cancel').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>{form=null;$('#flds').innerHTML='';if(api&&me?.must)setTimeout(()=>me?.must&&!$('#dlg').open&&open('password','',lastPw?{old:lastPw}:null),0)});
 $('#frm').onsubmit=async e=>{e.preventDefault();if(!form)return;
   const{k,rec,id:fid}=form,c=F[k].c,v=Object.fromEntries(new FormData(e.target)),er=t=>$('#ferr').textContent=t,btn=e.target.querySelector('.pri');
   for(const n of['axis','cat','type','rating','correct'])if(n in v)v[n]=+v[n];
@@ -273,7 +285,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.att)
 document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;draw()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='gate')return;e.preventDefault();
   const v=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('button');btn.disabled=true;$('#gerr').textContent='';
-  try{const x=await call(gate,v);setToken(x.token);sel='';await load();scrollTo(0,0)}catch(x){const g=$('#gerr');if(g)g.textContent=why(x);btn.disabled=false}});
+  try{const x=await call('login',v);setToken(x.token);lastPw=v.password;sel='';await load();scrollTo(0,0)}catch(x){const g=$('#gerr');if(g)g.textContent=why(x);btn.disabled=false}});
 addEventListener('hashchange',()=>{find='';draw();scrollTo(0,0)});
 boot();
 }

@@ -96,26 +96,25 @@ async function state(db, me) {
   };
 }
 
+// أول دخول للإدارة: اسم المستخدم admin وكلمة المرور هي قيمة SETUP_KEY في Vercel، ثم يُطلب تغييرها.
+// يعمل مرة واحدة فقط، ما دام لا يوجد أي منظم.
+async function firstAdmin(db, code, pass) {
+  const key = process.env.SETUP_KEY || '';
+  if (code !== 'admin' || key.length < 16 || !timingSafeEqual(Buffer.from(sha(pass)), Buffer.from(sha(key)))) return null;
+  if (await db.collection('users').findOne({ role: 'admin' })) return null;
+  try { await db.collection('meta').insertOne({ _id: 'setup', at: new Date() }); } catch { return null; }
+  const u = { _id: newId(), code, cat: 2, role: 'admin', must: true, pass: await hash(pass) };
+  try { await db.collection('users').insertOne(u); } catch (e) { await db.collection('meta').deleteOne({ _id: 'setup' }); throw e; }
+  return u;
+}
+
 const OPEN = {
-  async setup(db, b, ip) {
-    await limit(db, 'setup:' + ip, 10, 9e5);
-    const key = process.env.SETUP_KEY || '';
-    if (key.length < 16) throw new Fail(503, 'setup_key_missing');
-    if (typeof b.key !== 'string' || !timingSafeEqual(Buffer.from(sha(b.key)), Buffer.from(sha(key)))) throw new Fail(403, 'wrong_key');
-    const code = codeOf(b.code), pass = await hash(password(b.password)), _id = newId();
-    // مستند ثابت المعرّف يضمن إنشاء المنظم الأول مرة واحدة فقط
-    if (await db.collection('users').findOne({ role: 'admin' })) throw new Fail(409, 'already_setup');
-    try { await db.collection('meta').insertOne({ _id: 'setup', at: new Date() }); } catch { throw new Fail(409, 'already_setup'); }
-    try { await db.collection('users').insertOne({ _id, code, cat: 2, role: 'admin', pass }); }
-    catch (e) { await db.collection('meta').deleteOne({ _id: 'setup' }); throw e; }
-    return { token: await issue(db, _id) };
-  },
   async login(db, b, ip) {
     const code = codeOf(b.code);
     if (typeof b.password !== 'string' || b.password.length > 200) bad();
     await limit(db, 'ip:' + ip, 300, 9e5);
     await limit(db, 'login:' + code, 10, 9e5);
-    const u = await db.collection('users').findOne({ code });
+    const u = (await db.collection('users').findOne({ code })) || (await firstAdmin(db, code, b.password));
     if (!(await matches(b.password, u?.pass))) throw new Fail(401, 'wrong_login');
     return { token: await issue(db, u._id) };
   },
@@ -230,7 +229,7 @@ export default async function handler(req, res) {
     const token = (/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '') || [])[1];
     const t = token && await db.collection('tokens').findOne({ _id: sha(token), exp: { $gt: new Date() } });
     const me = t && await db.collection('users').findOne({ _id: t.uid });
-    if (!me) return send(401, { error: 'signed_out', setup: !(await db.collection('users').findOne({ role: 'admin' })) });
+    if (!me) return send(401, { error: 'signed_out' });
     if (me.must && !['state', 'password', 'logout'].includes(b.action)) throw new Fail(403, 'must_change');
     const fn = Object.hasOwn(STAFF, b.action) ? STAFF[b.action] : me.role === 'admin' && Object.hasOwn(ADMIN, b.action) ? ADMIN[b.action] : null;
     if (!fn) throw new Fail(403, 'forbidden');
