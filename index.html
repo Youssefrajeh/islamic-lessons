@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة الدروس الشرعية</title>
+<meta name="description" content="منصة لتنظيم الدروس الشرعية للعاملين في المشافي: اللقاءات والحضور والأسئلة والمكتبة والاختبارات.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071a2c);--ink:light-dark(#0c2238,#eaf4f7);--mute:light-dark(#4b6072,#a5bccb);--line:light-dark(#cfdde4,#23425a);--deep:light-dark(#0b3f7a,#0a2f5b);--tile:light-dark(#d6f0f0,#0d3344);--act:light-dark(#0b3f7a,#7fd6da);--onact:light-dark(#fff,#06202f);--pom:light-dark(#b3202e,#ff8c8f);--card:light-dark(#fff,#0c263d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.25;margin:0;text-wrap:balance}h2{font-size:30px}h3{font-size:20px}p{margin:0}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 16px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.pri{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:700}.lnk{border:0;background:none;color:var(--act);padding:6px 8px;font-weight:500}.del{color:var(--pom)}
+:focus-visible{outline:3px solid var(--pom);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.mute{color:var(--mute)}.small{font-size:14px}
+[hidden]{display:none!important}
+.list{list-style:none;margin:14px 0 0;padding:0}.list>li{border-top:1px solid var(--line);padding:12px 0}
+.empty{background:var(--tile);border-radius:12px;padding:24px;margin-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--deep);color:#fff;padding-bottom:0}.hero h1{font-size:clamp(32px,5vw,48px)}.hero p{max-width:60ch;color:#d5e8f4;margin-top:8px}
+#next{color:#fff;font-weight:500}
+.arc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:28px;align-items:end}
+.a{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;padding:0 13px;background:repeating-linear-gradient(#e9f5f5 0 22px,#2a9aa5 22px 44px) 0 0/100% 100%;border-radius:999px 999px 0 0;overflow:hidden}
+.a::before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:2/1;background:repeating-conic-gradient(from -90deg at 50% 100%,#2a9aa5 0 12deg,#e9f5f5 12deg 24deg)}
+.a>span{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;margin-top:13px;min-height:270px;padding:64px 8px 16px;text-align:center;background:#06294f;border-radius:999px 999px 0 0;color:#fff}
+.a b{font:500 18px/1.35 "Reem Kufi",sans-serif}.a i{font-style:normal;font-size:14px;color:#bfe3ea;line-height:1.45}
+.a[aria-pressed=true]>span{background:#fff;color:#0c2238}.a[aria-pressed=true] i{color:#33526b}
+.a:focus-visible{outline:4px solid #fff;outline-offset:2px}
+@media(max-width:820px){.arc{grid-template-columns:repeat(3,minmax(0,1fr))}.a>span{min-height:225px}}
+@media(max-width:560px){.arc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav{position:sticky;top:0;z-index:5;background:var(--tile);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:12px 14px;border-bottom:4px solid transparent;font-weight:500}nav a[aria-current]{border-color:var(--pom);font-weight:700}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:none}
+.a{touch-action:manipulation}
+@media(max-width:760px){
+nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:0 4px env(safe-area-inset-bottom,0px);border:0;border-top:1px solid var(--line);background:var(--card)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 8px;font-size:13px;line-height:1.4;border:0;border-top:3px solid transparent;color:var(--mute)}nav a[aria-current]{color:var(--act)}
+nav svg{display:block}body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.hero{padding-top:20px}.hero h1{font-size:28px}#sub{display:none}
+.arc{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:18px calc(-1*max(5vw,16px)) 0;padding:4px max(5vw,16px) 0;gap:12px}.arc::-webkit-scrollbar{display:none}
+.a{flex:0 0 42%;max-width:180px;scroll-snap-align:center}.a>span{min-height:205px;padding-top:44px}
+}
+#note{background:var(--tile);padding:10px max(5vw,16px);font-size:14px}#note:empty{display:none}
+</style>
+<nav aria-label="الأقسام"><a href="#sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10M9 21v-8a3 3 0 0 1 6 0v8M2 21h20"/></svg>اللقاءات</a><a href="#people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20a6 6 0 0 1 12 0M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 12l2 2 4-4"/></svg>الحضور</a><a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>الأسئلة</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C10 4 6 4 3 5v13c3-1 7-1 9 2 2-3 6-3 9-2V5c-3-1-7-1-9 1"/></svg>المكتبة</a><a href="#quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6l1.500 1.500L7 4.500M3 12l1.500 1.500L7 10.500M3 18l1.500 1.500L7 16.500"/></svg>اختبار</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></svg>الخطة</a></nav>
+<div id="note" role="status"></div>
+<header class="band hero" id="hero"><div class="in"><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p><div class="arc" id="arc"></div></div></header>
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);margin-top:20px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}.facts dt{font-size:14px;color:var(--mute)}.facts dd{margin:0;font-weight:700}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line);cursor:pointer}.chk input{width:24px;height:24px;accent-color:#2a9aa5}.chk span{flex:1}
+.bar{height:12px;background:var(--tile);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#2a9aa5}
+.br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:6px 0}
+.big{font:700 44px/1 "Reem Kufi",sans-serif}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 36px;margin-top:20px}.axes div{border-top:3px solid #2a9aa5;padding-top:12px}
+.opt{display:flex;width:100%;justify-content:flex-start;text-align:start;margin-top:8px}.opt.ok{border:2px solid #2a9aa5;background:var(--tile)}.opt.no{border:2px solid var(--pom)}
+.steps li,.pl li{margin-bottom:6px}.pl{padding-inline-start:20px;margin:12px 0 0}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--mute);border-radius:8px;background:var(--card);padding:8px 12px}textarea{min-height:96px}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));padding:22px;max-height:88vh;overflow:auto}dialog::backdrop{background:#04162acc}
+dialog label{display:block;margin-top:12px;font-weight:500}dialog .row{margin-top:18px}
+@media(max-width:760px){
+h2{font-size:25px}.head>.row{width:100%}.head>.row>*{flex:1}
+.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.chk{min-height:60px}.chk input{width:30px;height:30px}
+dialog{margin:auto 0 0;width:100%;max-width:100%;max-height:90dvh;border-radius:20px 20px 0 0;padding:20px 16px 0}
+dialog .row{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-top:8px}dialog .row button{flex:1;min-height:50px}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#0c2238;color:#fff;border-radius:10px;padding:8px 16px;display:none;gap:12px;align-items:center;z-index:20}#toast.on{display:flex}#toast button{background:none;border:0;color:#8fe3e6;font-weight:700}
+</style>
+<main class="band"><div class="in" id="view"></div></main>
+<dialog id="dlg" aria-labelledby="dt"><form id="frm"><h2 id="dt"></h2><div id="flds"></div><p id="ferr" class="del" role="alert"></p><div class="row"><button class="pri">حفظ</button><button type="button" id="cancel">إلغاء</button></div></form></dialog>
+<div id="toast" role="status"><span></span><button type="button">تراجع</button></div>
+<script>
+{
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// ===== المحتوى المأخوذ من ملف الخطة =====
+const AX=[['فقه التعامل مع المرضى','الرحمة، الستر، حفظ الخصوصية، أحكام زيارة المرضى'],['فقه الطوارئ الطبية','أحكام إنقاذ الحياة، التعامل مع الحالات الحرجة، الضرورات الشرعية'],['الأخلاق المهنية الإسلامية','الصدق، الأمانة، ضبط اللسان، تجنب الغيبة والنميمة'],['فقه العمل العسكري','الطاعة، الانضباط، المسؤولية، حفظ الأسرار'],['محاور إيمانية','الصبر، الاحتساب، التوكل، التعامل مع ضغوط العمل'],['محاور اجتماعية','التعاون، احترام الزملاء، إدارة الخلافات']];
+const BASE=[['فقه التعامل مع المرضى','محاضرة + نقاش',0,'2027-01-01'],['الأخلاق المهنية الإسلامية','ورشة عمل',2],['فقه الضرورات الطبية','محاضرة',1],['قيم الانضباط العسكري','جلسة تفاعلية',3],['الصبر والتعامل مع الضغوط','محاضرة',4],['مراجعة وتقييم','استبيان + جلسة مفتوحة',-1]].map((a,i)=>({id:'s'+(i+1),n:i+1,title:a[0],method:a[1],axis:a[2],date:a[3]||'',time:'',place:'قاعة المشفى',speaker:'',notes:''}));
+const CATS=['الأطباء العسكريون','الممرضون والفنيون الصحيون','الإداريون والأقسام المساندة','طلاب التدريب الطبي','المرضى العسكريون'];
+const PLAN=[['الأهداف العامة',['تعزيز المعرفة الشرعية الأساسية لدى العاملين','ترسيخ الأخلاق المهنية الإسلامية في بيئة العمل الطبي','رفع مستوى الوعي الديني بما يتناسب مع طبيعة العمل العسكري','تطوير مهارات التعامل الإنساني مع المرضى وفق الضوابط الشرعية']],['الفئة المستهدفة',['الأطباء العسكريون','الممرضون والفنيون الصحيون','الإداريون والعاملون في الأقسام المساندة','طلاب التدريب الطبي داخل المشفى','المرضى العسكريون']],['منهجية التنفيذ',['محاضرات أسبوعية لمدة 40 - 45 دقيقة داخل قاعة المشفى','جلسات نقاش قصيرة بعد المحاضرة لطرح الأسئلة','نشرات توعوية تُوزّع شهريًا حول موضوعات شرعية مرتبطة بالعمل الطبي','رسائل توجيهية عبر البريد الداخلي أو مجموعات التواصل الخاصة بالمشفى','ورش عمل تطبيقية حول الأخلاق المهنية والتعامل مع المرضى','مجموعات تربوية على واتساب وتلغرام تُنشر فيها الأمور الدعوية','منصة شرعية للعاملين في الشؤون الطبية: مقاطع دعوية إرشادية، وتسجيل الدخول والحضور الشخصي لجميع الكوادر','ملتقيات دعوية: محاضرة، إنشاد هادف، فقرة سؤال وجواب، هدايا رمزية']],['الموارد المطلوبة',['محاضرون متخصصون في العلوم الشرعية','قاعة مجهزة داخل المشفى','مواد تعليمية: عروض مرئية، مناشير إلكترونية، كتيبات','دعم إداري من إدارة المشفى لتنسيق الحضور']],['التقييم والمتابعة',['استبيانات دورية لقياس مدى استفادة العاملين','متابعة سلوكيات العمل عبر ملاحظات الإدارة','اختبارات قصيرة لقياس الفهم الشرعي الأساسي','اجتماعات شهرية لتطوير الخطة وتحسين المحتوى']]];
+const RISK=[['ضعف الحضور','التنسيق مع الإدارة لتحديد أوقات مناسبة'],['ضغط العمل الطبي','اعتماد دروس قصيرة ومرنة'],['تنوع الخلفيات العلمية','تبسيط المحتوى الشرعي قدر الإمكان']];
+const TYPES=['مقطع','نشرة شهرية','كتيب','رسالة توجيهية'];
+// ===== التخزين: هذا المتصفح فقط =====
+const COLS=['sessions','people','attendance','surveys','questions','library','quiz'],D=Object.fromEntries(COLS.map(c=>[c,[]]));
+let ready=false,can=true,sel='',pick={},find='',form=null,shown='';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const note=t=>$('#note').textContent=t;
+async function save(c,id,o){
+  if(!ready)return note('ما زالت البيانات قيد التحميل، حاول بعد لحظات.'),false;
+  const {id:_,...body}=o||{};
+  try{
+    D[c]=D[c].filter(x=>x.id!==id);if(o)D[c].push({id,...body});localStorage.setItem('durus-'+c,JSON.stringify(D[c]));draw();
+    return true;
+  }catch(e){if(e?.code==='invalid_argument')can=false;note(e?.code==='invalid_argument'?'لا تملك صلاحية التعديل، يمكنك القراءة فقط.':'تعذّر الحفظ. تحقق من الاتصال ثم أعد المحاولة.');draw();return false}
+}
+async function remove(c,id){const old=D[c].find(x=>x.id===id);if(old&&await save(c,id,null))toast('تم الحذف',()=>save(c,id,old))}
+let tt;function toast(t,undo){const el=$('#toast');el.firstElementChild.textContent=t;el.lastElementChild.hidden=!undo;el.lastElementChild.onclick=()=>{undo?.();el.classList.remove('on')};el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),6000)}
+function boot(){
+  for(const c of COLS)try{D[c]=JSON.parse(localStorage.getItem('durus-'+c))||[]}catch{}
+  ready=true;note('البيانات محفوظة في هذا المتصفح فقط، ولا يراها الآخرون.');draw();
+}
+// ===== أدوات =====
+const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const loc=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=(s,w)=>s?new Intl.DateTimeFormat('ar-SY-u-nu-latn',{day:'numeric',month:'long',year:'numeric',...(w?{weekday:'long'}:{})}).format(loc(s)):'لم يُحدَّد التاريخ';
+const sess=()=>{const o=D.sessions,b=BASE.map(s=>({...s,...o.find(x=>x.id===s.id)}));return[...b,...o.filter(x=>!BASE.some(s=>s.id===x.id))].sort((a,b)=>(a.n||99)-(b.n||99)||String(a.date).localeCompare(String(b.date)))};
+const upcoming=()=>sess().filter(s=>s.date&&s.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+const att=(s,p)=>D.attendance.some(a=>a.id===s+'_'+p);
+const nAtt=s=>D.people.filter(p=>att(s,p.id)).length;
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const bar=(l,a,b)=>`<div class="br"><span>${E(l)}</span><div class="bar"><i style="width:${pct(a,b)}%"></i></div><span>${pct(a,b)}%</span></div>`;
+const B=(act,t,id='',cls='')=>can?`<button type="button" class="${cls}" data-act="${act}" data-id="${E(id)}">${t}</button>`:'';
+const empty=(t,b='')=>`<div class="empty"><p>${t}</p>${b?`<div class="row" style="margin-top:12px">${b}</div>`:''}</div>`;
+const head=(t,b='')=>`<div class="row sp head"><h2>${t}</h2><div class="row">${b}</div></div>`;
+const ax=i=>AX[i]?AX[i][0]:'عام';
+// ===== الأقسام =====
+const V={
+sessions(){
+  const s=sess().find(x=>x.id===sel)||sess()[0],sv=D.surveys.filter(x=>x.sid===s.id),avg=sv.length?(sv.reduce((t,x)=>t+(+x.rating||0),0)/sv.length).toFixed(1):'';
+  return head(E(s.title),B('edit','تعديل اللقاء',s.id)+`<button type="button" data-act="invite" data-id="${E(s.id)}">نسخ دعوة</button>`)+
+  `<p class="mute">${AX[s.axis]?E(AX[s.axis][1]):'مراجعة ما سبق وقياس الاستفادة'}</p>
+  <dl class="facts"><div><dt>التاريخ</dt><dd>${E(fmt(s.date,1))}</dd></div><div><dt>الساعة</dt><dd>${E(s.time||'لم تُحدَّد')}</dd></div><div><dt>المكان</dt><dd>${E(s.place||'لم يُحدَّد')}</dd></div><div><dt>المحاضر</dt><dd>${E(s.speaker||'لم يُحدَّد')}</dd></div><div><dt>التنفيذ</dt><dd>${E(s.method)}</dd></div></dl>
+  ${s.notes?`<p style="white-space:pre-wrap;max-width:70ch">${E(s.notes)}</p>`:''}
+  <div class="two"><section><div class="row sp"><h3>الحضور</h3><b>${nAtt(s.id)} من ${D.people.length}</b></div>${D.people.length>8?`<input id="find" type="search" aria-label="بحث في الأسماء" placeholder="ابحث عن اسم أو رقم" value="${E(find)}" style="margin:10px 0">`:''}${D.people.length?D.people.filter(p=>D.people.length<9||p.name.includes(find)).map(p=>`<label class="chk"><input type="checkbox" id="c-${E(s.id)}-${E(p.id)}" data-att="${E(p.id)}" data-sid="${E(s.id)}" ${att(s.id,p.id)?'checked':''} ${can?'':'disabled'}><span>${E(p.name)}<br><small class="mute">${E(CATS[p.cat])}</small></span></label>`).join(''):empty('أضف الكوادر أولًا، ثم سجّل حضورهم هنا بلمسة واحدة.',B('person','إضافة أسماء','','pri'))}</section>
+  <section><div class="row sp"><h3>استبيان الاستفادة</h3>${B('survey','تقييم اللقاء',s.id)}</div>${sv.length?`<p style="margin:12px 0"><span class="big">${avg}</span> من 5 <span class="mute">(عدد التقييمات: ${sv.length})</span></p>${[5,4,3,2,1].map(r=>bar(r+' من 5',sv.filter(x=>+x.rating===r).length,sv.length)).join('')}<ul class="list">${sv.filter(x=>x.note).map(x=>`<li>${E(x.note)}</li>`).join('')}</ul>`:empty('لا توجد تقييمات لهذا اللقاء بعد.')}</section></div>
+  <div class="row" style="margin-top:28px">${B('addsess','إضافة لقاء')}${sess().some(x=>!x.date)&&sess()[0].date?B('weekly','توزيع التواريخ الناقصة أسبوعيًا'):''}${BASE.some(x=>x.id===s.id)?'':B('del','حذف هذا اللقاء','sessions/'+s.id,'del')}</div>
+  <h2 style="margin-top:48px">محاور الدروس</h2><div class="axes">${AX.map(a=>`<div><h3>${a[0]}</h3><p>${a[1]}</p></div>`).join('')}</div>`},
+people(){
+  const held=sess().filter(s=>nAtt(s.id)),L=D.people.filter(p=>p.name.includes(find)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  return head('الكوادر والحضور',B('person','إضافة أسماء','','pri')+(D.people.length?'<button type="button" data-act="report">نسخ تقرير الحضور</button>':''))+
+  (D.people.length?`<div class="two"><section><label for="find" class="small mute">بحث</label><input id="find" type="search" value="${E(find)}" placeholder="اسم أو رقم"><ul class="list">${L.map(p=>`<li class="row sp"><span><b>${E(p.name)}</b><br><small class="mute">${E(CATS[p.cat])}، حضر ${held.filter(s=>att(s.id,p.id)).length} من ${held.length}</small></span><span>${B('person','تعديل',p.id,'lnk')}${B('del','حذف','people/'+p.id,'lnk del')}</span></li>`).join('')||'<li>لا نتائج.</li>'}</ul></section>
+  <section><h3>نسبة الحضور لكل لقاء</h3>${held.length?held.map(s=>bar(s.title,nAtt(s.id),D.people.length)).join(''):'<p class="mute">تظهر النسب بعد تسجيل أول حضور.</p>'}<h3 style="margin-top:28px">نسبة الحضور لكل فئة</h3>${CATS.map((c,i)=>{const g=D.people.filter(p=>+p.cat===i);return g.length&&held.length?bar(c,held.reduce((t,s)=>t+g.filter(p=>att(s.id,p.id)).length,0),g.length*held.length):`<p class="small mute">${c}: ${g.length?'مسجّل '+g.length:'لا أحد بعد'}</p>`}).join('')}</section></div>`:empty('لم يُسجَّل أحد بعد. يمكنك لصق قائمة كاملة، كل اسم أو رقم وظيفي في سطر.'))},
+questions(){
+  const L=[...D.questions].sort((a,b)=>!!a.answer-!!b.answer||(b.at||0)-(a.at||0));
+  return head('سؤال وجواب',B('ask','طرح سؤال','','pri'))+'<p class="mute">الأسئلة بلا أسماء. يكتب الإجابة محاضر مختص في العلوم الشرعية.</p>'+(L.length?`<ul class="list">${L.map(q=>`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3>${q.answer?`<p style="white-space:pre-wrap;margin-top:6px">${E(q.answer)}</p>${q.by?`<small class="mute">أجاب: ${E(q.by)}</small>`:''}`:'<p class="del">بانتظار الإجابة</p>'}<div>${B('answer',q.answer?'تعديل الإجابة':'كتابة الإجابة',q.id,'lnk')}${B('del','حذف','questions/'+q.id,'lnk del')}</div></li>`).join('')}</ul>`:empty('لا توجد أسئلة بعد. اجمع هنا أسئلة جلسات النقاش بعد كل محاضرة.'))},
+library(){
+  return head('المكتبة',B('lib','إضافة مادة','','pri'))+'<p class="mute">مقاطع دعوية، نشرات شهرية، كتيبات، ورسائل جاهزة للنشر في مجموعات واتساب وتلغرام.</p>'+(D.library.length?TYPES.map((t,i)=>{const L=D.library.filter(x=>+x.type===i);return L.length?`<h3 style="margin-top:28px">${t}</h3><ul class="list">${L.map(x=>`<li><b>${E(x.title)}</b> <small class="mute">${E(ax(x.axis))}</small>${x.body?`<p style="white-space:pre-wrap">${E(x.body)}</p>`:''}<div class="row">${/^https:\/\//.test(x.url)?`<a class="btn" href="${E(x.url)}" target="_blank" rel="noopener">فتح الرابط</a>`:''}<button type="button" data-act="share" data-id="${E(x.id)}">نسخ للنشر</button>${B('lib','تعديل',x.id,'lnk')}${B('del','حذف','library/'+x.id,'lnk del')}</div></li>`).join('')}</ul>`:''}).join(''):empty('المكتبة فارغة. أضف رابط مقطع أو نص رسالة توجيهية.'))},
+quiz(){
+  const done=D.quiz.filter(q=>q.id in pick),ok=done.filter(q=>pick[q.id]===+q.correct).length;
+  return head('اختبارات قصيرة',B('quiz','إضافة سؤال','','pri'))+(D.quiz.length?`<p>${done.length?`أجبت عن ${done.length} من ${D.quiz.length}، والصحيح ${ok}. <button type="button" class="lnk" data-act="reset">إعادة الاختبار</button>`:'اختر إجابة لتعرف النتيجة مباشرة.'}</p><ul class="list">${D.quiz.map(q=>`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3>${(q.opts||[]).map((o,i)=>{const p=pick[q.id],a=p!=null;return`<button type="button" class="opt ${a&&i===+q.correct?'ok':a&&p===i?'no':''}" data-act="pick" data-id="${E(q.id)}" data-i="${i}" ${a?'disabled':''}>${E(o)}${a&&i===+q.correct?' (الإجابة الصحيحة)':a&&p===i?' (إجابتك)':''}</button>`}).join('')}<div>${B('quiz','تعديل',q.id,'lnk')}${B('del','حذف','quiz/'+q.id,'lnk del')}</div></li>`).join('')}</ul>`:empty('لا توجد أسئلة بعد. يضيف المحاضر أسئلة كل محور، ثم يختبر الحاضرون فهمهم.'))},
+plan(){return`<h2>خطة العمل</h2><p style="max-width:70ch;margin-top:10px">تأتي هذه الخطة بهدف تعزيز الوعي الشرعي والأخلاقي لدى العاملين في الشؤون الطبية، بما ينعكس إيجابًا على أدائهم المهني، ويعزز روح الانضباط، الرحمة، واحترام القيم الإسلامية في التعامل مع المرضى والزملاء.</p><div class="axes">${PLAN.map(p=>`<div><h3>${p[0]}</h3><ul class="pl">${p[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}<div><h3>المخاطر وطرق معالجتها</h3>${RISK.map(r=>`<p style="margin-top:12px"><b class="del">${r[0]}</b><br>${r[1]}</p>`).join('')}</div></div><p style="max-width:70ch;margin-top:32px">تهدف هذه الخطة إلى بناء بيئة عمل صحية تجمع بين المهنية الطبية والقيم الشرعية، بما يعزز جودة الخدمة المقدمة للمرضى ويرفع مستوى الانسجام داخل المشفى العسكري.</p>`}};
+const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'sessions';
+function draw(){
+  const v=view(),f=document.activeElement?.id,pos=f==='find'?$('#find').selectionStart:0;
+  if(!sel)sel=(upcoming()||sess()[0]).id;
+  $('#hero').hidden=v!=='sessions';
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const u=upcoming();if(u){const n=Math.round((loc(u.date)-loc(today()))/864e5);$('#next').textContent=`اللقاء القادم: ${u.title}، ${fmt(u.date,1)} (${n===0?'اليوم':n===1?'غدًا':n===2?'بعد يومين':n<11?`بعد ${n} أيام`:`بعد ${n} يومًا`})`}else $('#next').textContent='حدّد تاريخ اللقاء القادم.';
+  const A=$('#arc'),sx=A.scrollLeft;A.innerHTML=sess().map(s=>`<button type="button" class="a" id="a-${E(s.id)}" data-act="sel" data-id="${E(s.id)}" aria-pressed="${s.id===sel}"><span><b>${E(s.title)}</b><i>${E(s.method)}</i><i>${E(fmt(s.date))}</i></span></button>`).join('');
+  A.scrollLeft=sx;if(shown!==sel&&v==='sessions'){shown=sel;const e=A.querySelector('[aria-pressed=true]');if(e){const x=e.getBoundingClientRect(),y=A.getBoundingClientRect();A.scrollLeft+=x.left+x.width/2-y.left-y.width/2}}
+  $('#view').innerHTML=V[v]();
+  if(f&&!$('#dlg').open){const e=document.getElementById(f);e?.focus({preventScroll:true});if(f==='find')e?.setSelectionRange(pos,pos)}
+}
+// ===== النماذج =====
+const axO=[['-1','عام'],...AX.map((a,i)=>[i,a[0]])];
+const F={
+edit:{t:'تعديل اللقاء',c:'sessions',f:[['title','الموضوع','req'],['date','التاريخ','date'],['time','الساعة','time'],['place','المكان'],['speaker','المحاضر'],['method','طريقة التنفيذ'],['axis','المحور',axO],['notes','ملاحظات أو عناصر الدرس','area']],get:id=>sess().find(s=>s.id===id)},
+addsess:{t:'إضافة لقاء',c:'sessions',f:null,get:()=>({place:'قاعة المشفى',axis:-1,n:Math.max(...sess().map(s=>s.n||0))+1})},
+person:{t:'الكوادر',c:'people',f:[['name','الاسم أو الرقم الوظيفي (كل واحد في سطر)','reqarea'],['cat','الفئة',CATS.map((c,i)=>[i,c])]]},
+survey:{t:'تقييم اللقاء',c:'surveys',f:[['rating','ما مدى استفادتك من اللقاء؟',[[5,'5 - كبيرة جدًا'],[4,'4 - كبيرة'],[3,'3 - متوسطة'],[2,'2 - قليلة'],[1,'1 - لم أستفد']]],['note','ملاحظة أو اقتراح (اختياري)','area']],get:id=>({sid:id,_new:1})},
+ask:{t:'طرح سؤال',c:'questions',f:[['text','السؤال','reqarea'],['axis','المحور',axO]],get:()=>({at:Date.now()})},
+answer:{t:'الإجابة',c:'questions',f:[['answer','نص الإجابة','reqarea'],['by','اسم المجيب']]},
+lib:{t:'مادة في المكتبة',c:'library',f:[['title','العنوان','req'],['type','النوع',TYPES.map((t,i)=>[i,t])],['url','الرابط (يبدأ بـ https://)','url'],['body','النص','area'],['axis','المحور',axO]]},
+quiz:{t:'سؤال اختبار',c:'quiz',f:[['text','السؤال','req'],['o0','الخيار الأول','req'],['o1','الخيار الثاني','req'],['o2','الخيار الثالث (اختياري)'],['o3','الخيار الرابع (اختياري)'],['correct','الإجابة الصحيحة',[[0,'الخيار الأول'],[1,'الخيار الثاني'],[2,'الخيار الثالث'],[3,'الخيار الرابع']]],['axis','المحور',axO]]}};
+F.addsess.f=F.edit.f;
+function open(k,id,vals){
+  const d=F[k];let rec=d.get?d.get(id):D[d.c].find(x=>x.id===id);rec={...rec};
+  if(k==='quiz'&&rec.opts)rec.opts.forEach((o,i)=>rec['o'+i]=o);
+  const fresh=!rec.id;form={k,id,rec};const v={...rec,...vals};
+  $('#dt').textContent=d.t;$('#ferr').textContent='';
+  $('#flds').innerHTML=d.f.map(([n,l,t])=>{const x=E(v[n]??''),a=`id="f-${n}" name="${n}"`;return`<label for="f-${n}">${l}</label>`+(Array.isArray(t)?`<select ${a}>${t.map(o=>`<option value="${o[0]}" ${String(v[n])===String(o[0])?'selected':''}>${o[1]}</option>`).join('')}</select>`:/area/.test(t)&&!(k==='person'&&!fresh)?`<textarea ${a} ${/req/.test(t)?'required':''}>${x}</textarea>`:`<input ${a} type="${/date|time|url/.test(t)?t:'text'}" ${/req/.test(t)?'required':''} value="${x}">`)}).join('');
+  $('#dlg').open||$('#dlg').showModal();
+}
+$('#cancel').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>form=null);
+$('#frm').onsubmit=async e=>{e.preventDefault();if(!form)return;
+  const{k,rec}=form,c=F[k].c,v=Object.fromEntries(new FormData(e.target)),er=t=>$('#ferr').textContent=t,btn=e.target.querySelector('.pri');
+  for(const n of['axis','cat','type','rating','correct'])if(n in v)v[n]=+v[n];
+  for(const n in v)if(typeof v[n]==='string')v[n]=v[n].trim();
+  if(F[k].f.some(f=>/req/.test(f[2])&&!v[f[0]]))return er('املأ الحقول المطلوبة.');
+  if(v.url&&!/^https:\/\//.test(v.url))return er('يجب أن يبدأ الرابط بـ https://');
+  if(k==='quiz'){const o=[v.o0,v.o1,v.o2,v.o3];if(o[3]&&!o[2])return er('املأ الخيار الثالث قبل الرابع.');if(!o[v.correct])return er('الإجابة الصحيحة تشير إلى خيار فارغ.');v.opts=o.filter(Boolean);for(let i=0;i<4;i++){delete v['o'+i];delete rec['o'+i]}}
+  delete rec._new;btn.disabled=true;let ok=true;
+  if(k==='person'&&!rec.id){const seen=new Set(D.people.map(p=>p.name));for(const n of v.name.split('\n').map(s=>s.trim()).filter(Boolean))if(!seen.has(n)){seen.add(n);ok=await save(c,uid(),{name:n,cat:v.cat});if(!ok)break}}
+  else{const id=rec.id||uid();ok=await save(c,id,{...rec,...v});if(ok&&k==='addsess')sel=id}
+  btn.disabled=false;if(ok){$('#dlg').close();draw();toast('تم الحفظ')}else er($('#note').textContent);
+};
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch{toast('تعذّر النسخ من هذا المتصفح')}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const{act,id}=b.dataset;
+  if(F[act])return open(act,id);
+  if(act==='sel'){sel=id;draw()}
+  if(act==='pick'){pick[id]=+b.dataset.i;draw()}
+  if(act==='reset'){pick={};draw()}
+  if(act==='del'){const[c,i]=id.split('/');if(c==='sessions')sel='';remove(c,i)}
+  if(act==='weekly'){b.disabled=true;let last=null;for(const s of sess()){if(s.date){last=s.date;continue}const d=loc(last);d.setDate(d.getDate()+7);last=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');if(!await save('sessions',s.id,{...s,date:last}))break}}
+  if(act==='invite'){const s=sess().find(x=>x.id===id);copy(`السلام عليكم ورحمة الله وبركاته\nندعوكم إلى لقاء: ${s.title} (${s.method})\nالتاريخ: ${fmt(s.date,1)}${s.time?'\nالساعة: '+s.time:''}\nالمكان: ${s.place}${s.speaker?'\nالمحاضر: '+s.speaker:''}\nالمدة: 40 - 45 دقيقة`)}
+  if(act==='share'){const x=D.library.find(x=>x.id===id);copy([x.title,x.body,x.url].filter(Boolean).join('\n\n'))}
+  if(act==='report')copy('تقرير الحضور\n'+sess().filter(s=>nAtt(s.id)).map(s=>`\n${s.title} (${fmt(s.date)}): ${nAtt(s.id)} من ${D.people.length}\n`+D.people.filter(p=>att(s.id,p.id)).map(p=>'- '+p.name).join('\n')).join('\n'));
+});
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.att)return;const{att:pid,sid}=t.dataset,on=t.checked;t.disabled=true;if(!await save('attendance',sid+'_'+pid,on?{sid,pid,at:Date.now()}:null))draw();else t.disabled=false});
+document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;draw()}});
+addEventListener('hashchange',()=>{find='';draw();scrollTo(0,0)});
+boot();
+}
+</script></body></html>
