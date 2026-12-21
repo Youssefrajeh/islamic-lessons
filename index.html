@@ -3,19 +3,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>منصة الدروس الشرعية</title>
 <meta name="description" content="منصة لتنظيم الدروس الشرعية للعاملين في المشافي: اللقاءات والحضور والأسئلة والمكتبة والاختبارات.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#071a2c);--ink:light-dark(#0c2238,#eaf4f7);--mute:light-dark(#4b6072,#a5bccb);--line:light-dark(#cfdde4,#23425a);--deep:light-dark(#0b3f7a,#0a2f5b);--tile:light-dark(#d6f0f0,#0d3344);--act:light-dark(#0b3f7a,#7fd6da);--onact:light-dark(#fff,#06202f);--pom:light-dark(#b3202e,#ff8c8f);--card:light-dark(#fff,#0c263d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.25;margin:0;text-wrap:balance}h2{font-size:30px}h3{font-size:20px}p{margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.45;font-weight:700;margin:0;text-wrap:balance}h2{font-size:30px}h3{font-size:20px}p{margin:0}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
 button,input,select,textarea{font:inherit;color:inherit}
 button,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 16px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
 .pri{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:700}.lnk{border:0;background:none;color:var(--act);padding:6px 8px;font-weight:500}.del{color:var(--pom)}
 :focus-visible{outline:3px solid var(--pom);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.mute{color:var(--mute)}.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.mute{color:var(--mute)}.small,small{font-size:15px}
 [hidden]{display:none!important}
 .list{list-style:none;margin:14px 0 0;padding:0}.list>li{border-top:1px solid var(--line);padding:12px 0}
 .empty{background:var(--tile);border-radius:12px;padding:24px;margin-top:16px}
@@ -28,7 +28,7 @@ button,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);backg
 .a{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;padding:0 13px;background:repeating-linear-gradient(#e9f5f5 0 22px,#2a9aa5 22px 44px) 0 0/100% 100%;border-radius:999px 999px 0 0;overflow:hidden}
 .a::before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:2/1;background:repeating-conic-gradient(from -90deg at 50% 100%,#2a9aa5 0 12deg,#e9f5f5 12deg 24deg)}
 .a>span{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;margin-top:13px;min-height:270px;padding:64px 8px 16px;text-align:center;background:#06294f;border-radius:999px 999px 0 0;color:#fff}
-.a b{font:500 18px/1.35 "Reem Kufi",sans-serif}.a i{font-style:normal;font-size:14px;color:#bfe3ea;line-height:1.45}
+.a b{font:700 17px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif}.a i{font-style:normal;font-size:15px;color:#bfe3ea;line-height:1.45}
 .a[aria-pressed=true]>span{background:#fff;color:#0c2238}.a[aria-pressed=true] i{color:#33526b}
 .a:focus-visible{outline:4px solid #fff;outline-offset:2px}
 @media(max-width:820px){.arc{grid-template-columns:repeat(3,minmax(0,1fr))}.a>span{min-height:225px}}
@@ -53,14 +53,14 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:c
 <div id="note" role="status"></div>
 <header class="band hero" id="hero"><div class="in"><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p><div class="arc" id="arc"></div></div></header>
 <style>
-.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 32px}.kpi a{background:var(--tile);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}.kpi b{display:block;font:700 40px/1.15 "Reem Kufi",sans-serif}.kpi .hot{background:var(--deep);color:#fff}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 32px}.kpi a{background:var(--tile);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}.kpi b{display:block;font:700 40px/1.15 "IBM Plex Sans Arabic",Tahoma,sans-serif}.kpi .hot{background:var(--deep);color:#fff}
 @media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);margin-top:20px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}.facts dt{font-size:14px;color:var(--mute)}.facts dd{margin:0;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}.facts dt{font-size:15px;color:var(--mute)}.facts dd{margin:0;font-weight:700}
 .chk{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line);cursor:pointer}.chk input{width:24px;height:24px;accent-color:#2a9aa5}.chk span{flex:1}
 .bar{height:12px;background:var(--tile);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#2a9aa5}
 .br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:6px 0}
-.big{font:700 44px/1 "Reem Kufi",sans-serif}
+.big{font:700 44px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif}
 .axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 36px;margin-top:20px}.axes div{border-top:3px solid #2a9aa5;padding-top:12px}
 .opt{display:flex;width:100%;justify-content:flex-start;text-align:start;margin-top:8px}.opt.ok{border:2px solid #2a9aa5;background:var(--tile)}.opt.no{border:2px solid var(--pom)}
 .steps li,.pl li{margin-bottom:6px}.pl{padding-inline-start:20px;margin:12px 0 0}
