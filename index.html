@@ -24,15 +24,16 @@ button,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);backg
 <style>
 .hero{background:var(--deep);color:#fff;padding-bottom:0}.hero h1{font-size:clamp(32px,5vw,48px)}.hero p{max-width:60ch;color:#d5e8f4;margin-top:8px}
 #next{color:#fff;font-weight:500}
-.arc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:28px;align-items:end}
-.a{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;padding:0 13px;background:repeating-linear-gradient(#e9f5f5 0 22px,#2a9aa5 22px 44px) 0 0/100% 100%;border-radius:999px 999px 0 0;overflow:hidden}
-.a::before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:2/1;background:repeating-conic-gradient(from -90deg at 50% 100%,#2a9aa5 0 12deg,#e9f5f5 12deg 24deg)}
-.a>span{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;margin-top:13px;min-height:270px;padding:64px 8px 16px;text-align:center;background:#06294f;border-radius:999px 999px 0 0;color:#fff}
-.a b{font:700 17px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif}.a i{font-style:normal;font-size:15px;color:#bfe3ea;line-height:1.45}
-.a[aria-pressed=true]>span{background:#fff;color:#0c2238}.a[aria-pressed=true] i{color:#33526b}
-.a:focus-visible{outline:4px solid #fff;outline-offset:2px}
-@media(max-width:820px){.arc{grid-template-columns:repeat(3,minmax(0,1fr))}.a>span{min-height:225px}}
-@media(max-width:560px){.arc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.arc{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-top:24px;padding:4px}.arc::-webkit-scrollbar{display:none}
+.slide{flex:none;scroll-snap-align:center}
+.a{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:236px;aspect-ratio:3/4;touch-action:manipulation;--in:#06294f;color:#fff}
+.a svg{position:absolute;inset:0;width:100%;height:100%}
+.a>span{position:absolute;inset:48% 25% 8%;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:center}
+.a b{font:700 16px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif}.a i{font-style:normal;font-size:14px;line-height:1.5;color:#cdeaf0}
+.a[aria-pressed=true]{--in:#fdfaf1;color:#0c2238}.a[aria-pressed=true] i{color:#2f4d63}
+.a:focus-visible{outline:4px solid #fff;outline-offset:-2px}
+.swipe{display:flex;justify-content:center;align-items:center;gap:14px;padding:6px 0 10px}.swipe button{width:44px;padding:0;border:0;background:none;color:#fff}.swipe button:disabled{opacity:.3}.swipe svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#dots{display:flex;gap:9px}#dots i{width:9px;height:9px;background:#7fb6d6;transform:rotate(45deg)}#dots i.on{background:#e3bd69;transform:rotate(45deg) scale(1.45)}
 nav{position:sticky;top:0;z-index:5;background:var(--tile);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 max(5vw,16px);gap:4px}
 nav a{flex:none;color:var(--ink);text-decoration:none;padding:12px 14px;border-bottom:4px solid transparent;font-weight:500}nav a[aria-current]{border-color:var(--pom);font-weight:700}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:none}
@@ -42,8 +43,10 @@ nav{position:fixed;inset:auto 0 0;display:grid;grid-auto-flow:column;grid-auto-c
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 8px;font-size:13px;line-height:1.4;border:0;border-top:3px solid transparent;color:var(--mute)}nav a[aria-current]{color:var(--act)}
 nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .hero{padding-top:20px}.hero h1{font-size:28px}#sub{display:none}
-.arc{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:18px calc(-1*max(5vw,16px)) 0;padding:4px max(5vw,16px) 0;gap:12px}.arc::-webkit-scrollbar{display:none}
-.a{flex:0 0 42%;max-width:180px;scroll-snap-align:center}.a>span{min-height:205px;padding-top:44px}
+.arc{scroll-snap-type:x mandatory;gap:0;margin:12px calc(-1*max(5vw,16px)) 0;padding:0}
+.slide{flex:0 0 100%;display:grid;place-items:center;scroll-snap-stop:always}
+.a{width:max(236px,min(86vw,350px,calc((100svh - 318px)*.75)));--in:#fdfaf1;color:#0c2238}.a i{color:#2f4d63;font-size:15px}.a b{font-size:clamp(17px,5.4vw,21px)}
+.hero h1{font-size:25px}
 }
 #who{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);font-size:14px}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who button{flex:none;border:0;background:none;color:var(--pom);font-weight:700;padding:6px 0}
 #note{background:var(--tile);padding:10px max(5vw,16px);font-size:14px}#note:empty{display:none}
@@ -51,7 +54,21 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:c
 <nav id="nav" aria-label="الأقسام"><a href="#admin" id="navadm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg>الإدارة</a><a href="#sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10M9 21v-8a3 3 0 0 1 6 0v8M2 21h20"/></svg>اللقاءات</a><a href="#people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20a6 6 0 0 1 12 0M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 12l2 2 4-4"/></svg>الحضور</a><a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>الأسئلة</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C10 4 6 4 3 5v13c3-1 7-1 9 2 2-3 6-3 9-2V5c-3-1-7-1-9 1"/></svg>المكتبة</a><a href="#quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6l1.500 1.500L7 4.500M3 12l1.500 1.500L7 10.500M3 18l1.500 1.500L7 16.500"/></svg>اختبار</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></svg>الخطة</a></nav>
 <div id="who" hidden><span></span><button type="button" data-act="logout">تسجيل الخروج</button></div>
 <div id="note" role="status"></div>
-<header class="band hero" id="hero"><div class="in"><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p><div class="arc" id="arc"></div></div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="girih" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#0d5c86"/><g fill="none" stroke="#7fd6da" stroke-width="1.1"><path d="M31.0 18.0L27.2 21.8L27.2 27.2L21.8 27.2L18.0 31.0L14.2 27.2L8.8 27.2L8.8 21.8L5.0 18.0L8.8 14.2L8.8 8.8L14.2 8.8L18.0 5.0L21.8 8.8L27.2 8.8L27.2 14.2Z" fill="#0b3f7a"/><path d="M18 0V5M18 31V36M0 18H5M31 18H36M0 0L8.800 8.800M36 0L27.200 8.800M0 36L8.800 27.200M36 36L27.200 27.200"/><path d="M7.0 0.0L4.9 2.0L4.9 4.9L2.0 4.9L0.0 7.0L-2.0 4.9L-4.9 4.9L-4.9 2.0L-7.0 0.0L-4.9 -2.0L-4.9 -4.9L-2.0 -4.9L-0.0 -7.0L2.0 -4.9L4.9 -4.9L4.9 -2.0ZM43.0 0.0L40.9 2.0L40.9 4.9L38.0 4.9L36.0 7.0L34.0 4.9L31.1 4.9L31.1 2.0L29.0 0.0L31.1 -2.0L31.1 -4.9L34.0 -4.9L36.0 -7.0L38.0 -4.9L40.9 -4.9L40.9 -2.0ZM7.0 36.0L4.9 38.0L4.9 40.9L2.0 40.9L0.0 43.0L-2.0 40.9L-4.9 40.9L-4.9 38.0L-7.0 36.0L-4.9 34.0L-4.9 31.1L-2.0 31.1L-0.0 29.0L2.0 31.1L4.9 31.1L4.9 34.0ZM43.0 36.0L40.9 38.0L40.9 40.9L38.0 40.9L36.0 43.0L34.0 40.9L31.1 40.9L31.1 38.0L29.0 36.0L31.1 34.0L31.1 31.1L34.0 31.1L36.0 29.0L38.0 31.1L40.9 31.1L40.9 34.0Z" fill="#1f8d99"/></g><path d="M23.5 18.0L21.9 19.6L21.9 21.9L19.6 21.9L18.0 23.5L16.4 21.9L14.1 21.9L14.1 19.6L12.5 18.0L14.1 16.4L14.1 14.1L16.4 14.1L18.0 12.5L19.6 14.1L21.9 14.1L21.9 16.4Z" fill="#e3bd69"/></pattern>
+<pattern id="band" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#eaf5f3"/><path d="M18.0 10.0L15.7 12.3L15.7 15.7L12.3 15.7L10.0 18.0L7.7 15.7L4.3 15.7L4.3 12.3L2.0 10.0L4.3 7.7L4.3 4.3L7.7 4.3L10.0 2.0L12.3 4.3L15.7 4.3L15.7 7.7Z" fill="#1f8d99"/><path d="M13.6 10.0L12.5 11.1L12.5 12.5L11.1 12.5L10.0 13.6L8.9 12.5L7.5 12.5L7.5 11.1L6.4 10.0L7.5 8.9L7.5 7.5L8.9 7.5L10.0 6.4L11.1 7.5L12.5 7.5L12.5 8.9Z" fill="#eaf5f3"/></pattern>
+<linearGradient id="lamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#f0c05a"/></linearGradient>
+<symbol id="door" viewBox="0 0 300 400">
+<path d="M9 25V15h5V9h5V3h6v6h5v6h5v10ZM41 25V15h5V9h5V3h6v6h5v6h5v10ZM73 25V15h5V9h5V3h6v6h5v6h5v10ZM105 25V15h5V9h5V3h6v6h5v6h5v10ZM137 25V15h5V9h5V3h6v6h5v6h5v10ZM169 25V15h5V9h5V3h6v6h5v6h5v10ZM201 25V15h5V9h5V3h6v6h5v6h5v10ZM233 25V15h5V9h5V3h6v6h5v6h5v10ZM265 25V15h5V9h5V3h6v6h5v6h5v10Z" fill="#e3bd69"/>
+<rect x="4" y="24" width="292" height="376" fill="url(#band)"/><rect x="4" y="24" width="292" height="376" fill="none" stroke="#e3bd69" stroke-width="2"/>
+<rect x="25" y="45" width="250" height="355" fill="url(#girih)" stroke="#e3bd69" stroke-width="2.500"/>
+<path d="M56 400V206C56 146 112 118 150 66C188 118 244 146 244 206V400" fill="none" stroke="#e3bd69" stroke-width="29"/><path d="M56 400V206C56 146 112 118 150 66C188 118 244 146 244 206V400" fill="none" stroke="#f2f8f6" stroke-width="24"/><path d="M56 400V206C56 146 112 118 150 66C188 118 244 146 244 206V400" fill="none" stroke="#1f8d99" stroke-width="24" stroke-dasharray="15.500 15.500"/>
+<path d="M68 400V208C68 156 118 130 150 86C182 130 232 156 232 208V400Z" style="fill:var(--in)"/><path d="M68 400V208C68 156 118 130 150 86C182 130 232 156 232 208V400" fill="none" stroke="#e3bd69" stroke-width="2.500"/>
+<path d="M150 88V122" stroke="#c4963a" stroke-width="1.800"/><path d="M150 119a4 4 0 1 1-.1 0" fill="none" stroke="#c4963a" stroke-width="1.800"/>
+<path d="M138 141C138 133 146 132 150 126C154 132 162 133 162 141Z" fill="#c4963a"/><path d="M136 141H164L168 163L159 179H141L132 163Z" fill="url(#lamp)" stroke="#c4963a" stroke-width="1.800"/><path d="M143 141L141 179M157 141L159 179M132 163H168" stroke="#c4963a" stroke-width="1.300" fill="none"/><path d="M144 179H156L150 188Z" fill="#c4963a"/>
+<path d="M84 378H216" stroke="#e3bd69" stroke-width="1.500"/><path d="M158.0 378.0L155.7 380.3L155.7 383.7L152.3 383.7L150.0 386.0L147.7 383.7L144.3 383.7L144.3 380.3L142.0 378.0L144.3 375.7L144.3 372.3L147.7 372.3L150.0 370.0L152.3 372.3L155.7 372.3L155.7 375.7Z" fill="#1f8d99" stroke="#e3bd69" stroke-width="1.500"/>
+</symbol></defs></svg>
+<header class="band hero" id="hero"><div class="in"><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p><div class="arc" id="arc"></div><div class="swipe"><button type="button" data-act="go" data-id="-1" aria-label="اللقاء السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="dots" aria-hidden="true"></span><button type="button" data-act="go" data-id="1" aria-label="اللقاء التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div></header>
 <style>
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 32px}.kpi a{background:var(--tile);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}.kpi b{display:block;font:700 40px/1.15 "IBM Plex Sans Arabic",Tahoma,sans-serif}.kpi .hot{background:var(--deep);color:#fff}
 @media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -92,7 +109,7 @@ const RISK=[['ضعف الحضور','التنسيق مع الإدارة لتحد�
 const TYPES=['مقطع','نشرة شهرية','كتيب','رسالة توجيهية'];
 // ===== التخزين: واجهة MongoDB إن كانت مضبوطة، وإلا فهذا المتصفح فقط =====
 const COLS=['sessions','people','attendance','surveys','questions','library','quiz'],D=Object.fromEntries(COLS.map(c=>[c,[]]));
-let ready=false,can=true,api=false,me=null,gate='',token='',writes=0,lastState='',lastPw='',sel='',pick={},find='',form=null,shown='';
+let ready=false,can=true,api=false,me=null,gate='',token='',writes=0,lastState='',lastPw='',sel='',pick={},find='',form=null,shown='',arcHtml='';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const note=t=>$('#note').textContent=t;
 const ERR={too_many:'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.',wrong_login:'اسم المستخدم أو كلمة المرور غير صحيحة.',not_listed:'هذا الاسم أو الرقم غير موجود في القائمة. تأكد من كتابته أو راجع المنظم.',weak_password:'كلمة المرور 8 أحرف على الأقل.',same_password:'اختر كلمة مرور مختلفة عن الحالية.',wrong_password:'كلمة المرور الحالية غير صحيحة.',checkin_closed:'تسجيل الحضور مغلق لهذا اللقاء.',wrong_code:'رمز الحضور غير صحيح.',code_taken:'هذا الاسم أو الرقم موجود سابقًا.',too_many_codes:'أضف من 1 إلى 300 اسم في المرة الواحدة.',forbidden:'لا تملك صلاحية هذا الإجراء.',must_change:'غيّر كلمة المرور المؤقتة أولًا.',db_auth:'رفضت MongoDB اسم المستخدم أو كلمة المرور. صحّح MONGODB_URI في Vercel ثم أعد النشر.',db_network:'لا يستطيع الخادم الوصول إلى MongoDB. أضف 0.0.0.0/0 في Network Access في Atlas، وتأكد أن Cluster يعمل.',db_uri:'رابط MONGODB_URI غير صحيح. راجعه في Vercel ثم أعد النشر.',server:'تعذّر الوصول إلى قاعدة البيانات. أعد المحاولة بعد قليل.',offline:'لا يوجد اتصال. تحقق من الإنترنت ثم أعد المحاولة.'};
@@ -232,8 +249,12 @@ function draw(){
   $('#hero').hidden=v!=='sessions';
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const u=upcoming();if(u){const n=Math.round((loc(u.date)-loc(today()))/864e5);$('#next').textContent=`اللقاء القادم: ${u.title}، ${fmt(u.date,1)} (${n===0?'اليوم':n===1?'غدًا':n===2?'بعد يومين':n<11?`بعد ${n} أيام`:`بعد ${n} يومًا`})`}else $('#next').textContent='حدّد تاريخ اللقاء القادم.';
-  const A=$('#arc'),sx=A.scrollLeft;A.innerHTML=sess().map(s=>`<button type="button" class="a" id="a-${E(s.id)}" data-act="sel" data-id="${E(s.id)}" aria-pressed="${s.id===sel}"><span><b>${E(s.title)}</b><i>${E(s.method)}</i><i>${E(fmt(s.date))}</i></span></button>`).join('');
-  A.scrollLeft=sx;if(shown!==sel&&v==='sessions'){shown=sel;const e=A.querySelector('[aria-pressed=true]');if(e){const x=e.getBoundingClientRect(),y=A.getBoundingClientRect();A.scrollLeft+=x.left+x.width/2-y.left-y.width/2}}
+  const A=$('#arc'),S=sess(),html=S.map(s=>`<div class="slide"><button type="button" class="a" id="a-${E(s.id)}" data-act="sel" data-id="${E(s.id)}"><svg aria-hidden="true"><use href="#door"/></svg><span><b>${E(s.title)}</b><i>${E(s.method)}</i><i>${E(fmt(s.date))}</i></span></button></div>`).join('');
+  if(html!==arcHtml){const sx=A.scrollLeft;A.innerHTML=arcHtml=html;A.scrollLeft=sx}
+  A.querySelectorAll('.a').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===sel));
+  const at=S.findIndex(s=>s.id===sel);$('#dots').innerHTML=S.map((_,i)=>`<i class="${i===at?'on':''}"></i>`).join('');
+  document.querySelectorAll('[data-act=go]').forEach(b=>b.disabled=!S[at+ +b.dataset.id]);
+  if(shown!==sel&&v==='sessions'){const first=!shown;shown=sel;const e=A.querySelector('[aria-pressed=true]');if(e){const x=e.getBoundingClientRect(),y=A.getBoundingClientRect();A.scrollBy({left:x.left+x.width/2-y.left-y.width/2,behavior:first||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}}
   if(!(v==='login'&&$('#gate')))$('#view').innerHTML=V[v]();
   if(f&&!$('#dlg').open){const e=document.getElementById(f);e?.focus({preventScroll:true});if(f==='find')e?.setSelectionRange(pos,pos)}
 }
@@ -287,6 +308,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a0==='retry')return boot();
   if(a0==='logout'){await call('logout').catch(()=>{});return signOut()}
   if(a0==='opencheck'||a0==='closecheck'){b.disabled=true;await act('open',{sid:id,on:a0==='opencheck'});b.disabled=false;return}
+  if(a0==='go'){const S=sess(),n=S[S.findIndex(s=>s.id===sel)+ +id];if(n){sel=n.id;draw()}return}
   if(a0==='sel'){sel=id;draw()}
   if(a0==='pick'){pick[id]=+b.dataset.i;draw()}
   if(a0==='reset'){pick={};draw()}
@@ -301,6 +323,11 @@ document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.val
 document.addEventListener('submit',async e=>{if(e.target.id!=='gate')return;e.preventDefault();
   const v=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('.pri');btn.disabled=true;$('#gerr').textContent='';
   try{const x=await call('login',v);last=Date.now();try{localStorage.setItem('durus-last',last)}catch{}setToken(x.token);bye='';calm();lastPw=v.password;sel='';await load();scrollTo(0,0)}catch(x){const g=$('#gerr');if(g)g.textContent=why(x);btn.disabled=false}});
+// على الهاتف: السحب إلى باب آخر يعرض تفاصيل لقائه
+let st;$('#arc').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{
+  const A=$('#arc');if($('#hero').hidden||!matchMedia('(max-width:760px)').matches)return;
+  const y=A.getBoundingClientRect(),m=y.left+y.width/2,b=[...A.querySelectorAll('.a')].find(b=>{const x=b.parentElement.getBoundingClientRect();return x.left<=m&&x.right>m});
+  if(b&&b.dataset.id!==sel){sel=shown=b.dataset.id;draw()}},140)},{passive:true});
 addEventListener('hashchange',()=>{find='';if(bye&&!location.hash.startsWith('#admin')){bye='';calm()}draw();scrollTo(0,0)});
 boot();
 }
