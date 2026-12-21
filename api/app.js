@@ -5,7 +5,7 @@ import { randomBytes, randomInt, scrypt as _scrypt, timingSafeEqual, createHash 
 import { promisify } from 'node:util';
 
 const scrypt = promisify(_scrypt);
-const DAY = 864e5;
+const IDLE = 5 * 60e3; // تنتهي الجلسة بعد 5 دقائق بلا نشاط
 let ready;
 
 function connect() {
@@ -72,7 +72,7 @@ async function limit(db, key, max, ms) {
 }
 async function issue(db, uid) {
   const token = randomBytes(32).toString('hex');
-  await db.collection('tokens').insertOne({ _id: sha(token), uid, exp: new Date(Date.now() + 30 * DAY) });
+  await db.collection('tokens').insertOne({ _id: sha(token), uid, exp: new Date(Date.now() + IDLE) });
   return token;
 }
 const out = ({ _id, ...d }) => ({ id: _id, ...d });
@@ -122,6 +122,7 @@ const OPEN = {
 
 const STAFF = {
   state,
+  async ping() {},
   async logout(db, me, b, token) { await db.collection('tokens').deleteOne({ _id: sha(token) }); },
   async password(db, me, b, token) {
     await limit(db, 'pw:' + me._id, 10, 9e5);
@@ -227,10 +228,12 @@ export default async function handler(req, res) {
     const db = await connect(), ip = String(req.headers['x-real-ip'] || 'local');
     if (Object.hasOwn(OPEN, b.action)) return send(200, await OPEN[b.action](db, b, ip));
     const token = (/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '') || [])[1];
-    const t = token && await db.collection('tokens').findOne({ _id: sha(token), exp: { $gt: new Date() } });
+    const t = token && await db.collection('tokens').findOne({ _id: sha(token), exp: { $gt: new Date(), $lte: new Date(Date.now() + IDLE + 5000) } });
     const me = t && await db.collection('users').findOne({ _id: t.uid });
     if (!me) return send(401, { error: 'signed_out' });
-    if (me.must && !['state', 'password', 'logout'].includes(b.action)) throw new Fail(403, 'must_change');
+    // التحديث التلقائي لا يمدد الجلسة، بل نشاط المستخدم فقط
+    if (b.active === true) await db.collection('tokens').updateOne({ _id: sha(token) }, { $set: { exp: new Date(Date.now() + IDLE) } });
+    if (me.must && !['state', 'ping', 'password', 'logout'].includes(b.action)) throw new Fail(403, 'must_change');
     const fn = Object.hasOwn(STAFF, b.action) ? STAFF[b.action] : me.role === 'admin' && Object.hasOwn(ADMIN, b.action) ? ADMIN[b.action] : null;
     if (!fn) throw new Fail(403, 'forbidden');
     return send(200, (await fn(db, me, b, token)) || { ok: true });

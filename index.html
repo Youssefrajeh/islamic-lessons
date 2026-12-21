@@ -93,23 +93,35 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const note=t=>$('#note').textContent=t;
 const ERR={too_many:'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.',wrong_login:'الرمز أو كلمة المرور غير صحيحة.',weak_password:'كلمة المرور 8 أحرف على الأقل.',same_password:'اختر كلمة مرور مختلفة عن الحالية.',wrong_password:'كلمة المرور الحالية غير صحيحة.',checkin_closed:'تسجيل الحضور مغلق لهذا اللقاء.',wrong_code:'رمز الحضور غير صحيح.',last_admin:'يجب أن يبقى منظم واحد على الأقل.',code_taken:'هذا الرمز مستخدم.',too_many_codes:'أضف من 1 إلى 50 رمزًا في المرة الواحدة.',self:'لا يمكنك فعل ذلك بحسابك.',forbidden:'لا تملك صلاحية هذا الإجراء.',must_change:'غيّر كلمة المرور المؤقتة أولًا.',db_auth:'رفضت MongoDB اسم المستخدم أو كلمة المرور. صحّح MONGODB_URI في Vercel ثم أعد النشر.',db_network:'لا يستطيع الخادم الوصول إلى MongoDB. أضف 0.0.0.0/0 في Network Access في Atlas، وتأكد أن Cluster يعمل.',db_uri:'رابط MONGODB_URI غير صحيح. راجعه في Vercel ثم أعد النشر.',server:'تعذّر الوصول إلى قاعدة البيانات. أعد المحاولة بعد قليل.',offline:'لا يوجد اتصال. تحقق من الإنترنت ثم أعد المحاولة.'};
 const why=e=>ERR[e?.code]||'لم تُقبل البيانات. راجعها ثم أعد المحاولة.';
+// ===== الخروج التلقائي بعد 5 دقائق بلا نشاط =====
+const IDLE=5*60e3;let last=Date.now(),sent=0,warned=false;
+const lastAct=()=>{let t=0;try{t=+localStorage.getItem('durus-last')||0}catch{}return Math.max(last,t)}; // يشمل التبويبات الأخرى
+const touch=e=>{const n=Date.now();if(token&&n-lastAct()>=IDLE)return idle();if(n-last>1000||warned){last=n;try{localStorage.setItem('durus-last',n)}catch{}}if(warned&&!$('#toast').contains(e.target)){warned=false;$('#toast').classList.remove('on')}};
+function idle(){
+  if(!api||!token)return;const left=IDLE-(Date.now()-lastAct());
+  if(left<=0){warned=false;$('#toast').classList.remove('on');call('logout').catch(()=>{});signOut(true)}
+  else if(left<=60e3&&!warned){warned=true;toast('سيتم تسجيل خروجك خلال دقيقة',()=>{},'البقاء',left)}
+  else if(left>60e3&&warned){warned=false;$('#toast').classList.remove('on')}
+}
+for(const e of['pointerdown','keydown','input','wheel','touchmove'])addEventListener(e,touch,{passive:true,capture:true});
+setInterval(idle,1000);
 async function call(action,o={}){
-  let x,j=null;
-  try{x=await fetch('/api/app',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({...o,action})})}catch{throw{code:'offline'}}
+  let x,j=null;const la=lastAct(),active=la>sent;if(active)sent=la;
+  try{x=await fetch('/api/app',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({...o,action,active})})}catch{throw{code:'offline'}}
   try{j=await x.json()}catch{}
   if(x.ok&&j)return j;
-  if(j?.error==='signed_out'){signOut()}
+  if(j?.error==='signed_out'){signOut(!!token)}
   throw{code:j?.error||(x.status===404||x.status===405?'no_api':'server')};
 }
 const setToken=t=>{token=t;try{t?localStorage.setItem('durus-token',t):localStorage.removeItem('durus-token')}catch{}};
-function signOut(g='login'){setToken('');me=null;gate=g;lastState='';for(const c of COLS)D[c]=[];D.open=[];if($('#dlg').open)$('#dlg').close();draw()}
+function signOut(expired){if(expired)note('انتهت الجلسة بعد 5 دقائق بلا نشاط. سجّل الدخول من جديد.');setToken('');me=null;lastPw='';gate='login';lastState='';for(const c of COLS)D[c]=[];D.open=[];if($('#dlg').open)$('#dlg').close();draw()}
 function apply(st){
   const k=JSON.stringify(st);ready=true;gate='';if(k===lastState)return;lastState=k;
   for(const c of COLS)D[c]=st[c]||[];D.open=st.open;me=st.me;can=me.role==='admin';draw();
   if(me.must&&!$('#dlg').open)open('password','',lastPw?{old:lastPw}:null);else if(!me.must)lastPw='';
 }
 async function load(){const w=writes,st=await call('state');if(w===writes)apply(st);else return load()}
-const poll=()=>{if(api&&token&&!gate&&!document.hidden&&!$('#dlg').open)load().then(()=>note(''),e=>{if(e.code!=='signed_out')note(why(e))})};
+const poll=()=>{idle();if(api&&token&&$('#dlg').open&&lastAct()>sent)call('ping').catch(()=>{});if(api&&token&&!gate&&!document.hidden&&!$('#dlg').open)load().then(()=>note(''),e=>{if(e.code!=='signed_out')note(why(e))})};
 setInterval(poll,30000);document.addEventListener('visibilitychange',poll);
 // ينفّذ الإجراء على الخادم ثم يعيد تحميل البيانات
 async function act(a,o,quiet){writes++;try{const x=await call(a,o);writes++;await load().catch(()=>{});note('');return x}catch(e){writes++;if(e.code!=='signed_out'){note(why(e));if(quiet)draw()}return null}}
@@ -127,13 +139,13 @@ async function save(c,id,o){
   catch{note('تعذّر الحفظ في هذا المتصفح.');return false}
 }
 async function remove(c,id){const old=D[c].find(x=>x.id===id);if(old&&await save(c,id,null))toast('تم الحذف',()=>save(c,id,old))}
-let tt;function toast(t,undo){const el=$('#toast');el.firstElementChild.textContent=t;el.lastElementChild.hidden=!undo;el.lastElementChild.onclick=()=>{undo?.();el.classList.remove('on')};el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),6000)}
+let tt;function toast(t,undo,label='تراجع',ms=6000){const el=$('#toast');el.firstElementChild.textContent=t;el.lastElementChild.hidden=!undo;el.lastElementChild.textContent=label;el.lastElementChild.onclick=()=>{undo?.();el.classList.remove('on')};el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),ms)}
 async function boot(){
   try{token=localStorage.getItem('durus-token')||''}catch{}
-  note('جارٍ التحميل…');
+  const had=!!token;note('جارٍ التحميل…');
   try{api=true;await load();return note('')}
   catch(e){
-    if(e.code==='signed_out')return note('');
+    if(e.code==='signed_out')return had?null:note('');
     if(e.code!=='no_api'&&e.code!=='not_configured'){gate='retry';note(why(e));return draw()}
   }
   api=false;gate='';ready=true;
@@ -269,7 +281,7 @@ async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم ا
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const{act:a0,id}=b.dataset;
   if(F[a0])return open(a0,id);
   if(a0==='retry')return boot();
-  if(a0==='logout'){await call('logout').catch(()=>{});return signOut()}
+  if(a0==='logout'){await call('logout').catch(()=>{});note('');return signOut()}
   if(a0==='copypins')return copy($('#f-pins').value);
   if(a0==='opencheck'||a0==='closecheck'){b.disabled=true;await act('open',{sid:id,on:a0==='opencheck'});b.disabled=false;return}
   if(a0==='sel'){sel=id;draw()}
@@ -285,7 +297,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.att)
 document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;draw()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='gate')return;e.preventDefault();
   const v=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('button');btn.disabled=true;$('#gerr').textContent='';
-  try{const x=await call('login',v);setToken(x.token);lastPw=v.password;sel='';await load();scrollTo(0,0)}catch(x){const g=$('#gerr');if(g)g.textContent=why(x);btn.disabled=false}});
+  try{const x=await call('login',v);last=Date.now();try{localStorage.setItem('durus-last',last)}catch{}setToken(x.token);note('');lastPw=v.password;sel='';await load();scrollTo(0,0)}catch(x){const g=$('#gerr');if(g)g.textContent=why(x);btn.disabled=false}});
 addEventListener('hashchange',()=>{find='';draw();scrollTo(0,0)});
 boot();
 }
