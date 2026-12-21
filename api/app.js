@@ -208,6 +208,15 @@ const ADMIN = {
   },
 };
 
+// سبب تعذّر الاتصال، بلا أي تفاصيل سرية
+function dbReason(e) {
+  const n = e?.name || '', m = String(e?.message || '');
+  if (e?.code === 8000 || e?.code === 18 || /bad auth|authentication failed/i.test(m)) return 'db_auth';
+  if (n === 'MongoParseError' || n === 'MongoInvalidArgumentError' || n === 'MongoAPIError' || e?.syscall === 'querySrv' || /ENOTFOUND|URI malformed/i.test(m)) return 'db_uri';
+  if (n === 'MongoServerSelectionError' || n.startsWith('MongoNetwork')) return 'db_network';
+  return null;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const send = (s, o) => res.status(s).json(o);
@@ -228,6 +237,8 @@ export default async function handler(req, res) {
     return send(200, (await fn(db, me, b, token)) || { ok: true });
   } catch (e) {
     if (e instanceof Fail) return send(e.status, { error: e.code });
+    const why = dbReason(e);
+    if (why) { console.error(why, e?.name, e?.code); return send(503, { error: why }); }
     console.error(e?.name, e?.code); // بلا رسالة الخطأ كاملة حتى لا يتسرب عنوان القاعدة
     return send(500, { error: 'server' });
   }
