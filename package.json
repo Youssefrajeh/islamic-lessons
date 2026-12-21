@@ -1,0 +1,7 @@
+{
+  "name": "islamic-lessons",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": { "@vercel/functions": "^3.0.0", "mongodb": "^6.12.0" }
+}
