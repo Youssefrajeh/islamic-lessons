@@ -114,8 +114,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const note=t=>$('#note').textContent=t;
 const ERR={too_many:'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.',wrong_login:'اسم المستخدم أو كلمة المرور غير صحيحة.',not_listed:'هذا الاسم أو الرقم غير موجود في القائمة. تأكد من كتابته أو راجع المنظم.',weak_password:'كلمة المرور 8 أحرف على الأقل.',same_password:'اختر كلمة مرور مختلفة عن الحالية.',wrong_password:'كلمة المرور الحالية غير صحيحة.',checkin_closed:'تسجيل الحضور مغلق لهذا اللقاء.',wrong_code:'رمز الحضور غير صحيح.',code_taken:'هذا الاسم أو الرقم موجود سابقًا.',too_many_codes:'أضف من 1 إلى 300 اسم في المرة الواحدة.',forbidden:'لا تملك صلاحية هذا الإجراء.',must_change:'غيّر كلمة المرور المؤقتة أولًا.',db_auth:'رفضت MongoDB اسم المستخدم أو كلمة المرور. صحّح MONGODB_URI في Vercel ثم أعد النشر.',db_network:'لا يستطيع الخادم الوصول إلى MongoDB. أضف 0.0.0.0/0 في Network Access في Atlas، وتأكد أن Cluster يعمل.',db_uri:'رابط MONGODB_URI غير صحيح. راجعه في Vercel ثم أعد النشر.',server:'تعذّر الوصول إلى قاعدة البيانات. أعد المحاولة بعد قليل.',offline:'لا يوجد اتصال. تحقق من الإنترنت ثم أعد المحاولة.'};
 // ما فعله هذا الجهاز: لا حسابات للكوادر، فيُحفظ هنا حضوره وتقييماته
-let my={att:{},sv:{}};try{my={...my,...JSON.parse(localStorage.getItem('durus-my'))}}catch{}
+let my={att:{},sv:{},quiz:{}};try{my={...my,...JSON.parse(localStorage.getItem('durus-my'))}}catch{}
 const keepMy=()=>{try{localStorage.setItem('durus-my',JSON.stringify(my))}catch{}};
+pick=my.quiz||{};
 if(!my.dev){my.dev=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');keepMy()}
 let bye='';const calm=()=>note(bye); // رسالة انتهاء الجلسة تبقى حتى الخطوة التالية
 const why=e=>ERR[e?.code]||'لم تُقبل البيانات. راجعها ثم أعد المحاولة.';
@@ -142,12 +143,12 @@ async function call(action,o={}){
 const setToken=t=>{token=t;try{t?localStorage.setItem('durus-token',t):localStorage.removeItem('durus-token')}catch{}};
 function signOut(expired){
   bye=expired?'انتهت الجلسة بعد 5 دقائق بلا نشاط. سجّل الدخول من جديد.':'';setToken('');me=null;can=false;lastPw='';lastState='';
-  D.people=[];D.attendance=[];D.surveys=[];D.open=[];if($('#dlg').open)$('#dlg').close();calm();draw();load().catch(()=>{});
+  D.people=[];D.attendance=[];D.surveys=[];D.open=[];D.results=[];if($('#dlg').open)$('#dlg').close();calm();draw();load().catch(()=>{});
 }
 function apply(st){
   if(token&&!st.me)return signOut(true);
   const k=JSON.stringify(st);ready=true;gate='';if(k===lastState)return;lastState=k;
-  for(const c of COLS)D[c]=st[c]||[];D.open=st.open;me=st.me;can=!!me;draw();
+  for(const c of COLS)D[c]=st[c]||[];D.open=st.open;D.results=st.results||[];me=st.me;can=!!me;draw();
   if(me?.must&&!$('#dlg').open)open('password','',lastPw?{old:lastPw}:null);else if(!me?.must)lastPw='';
 }
 async function load(){const w=writes,st=await call('state');if(w===writes)apply(st);else return load()}
@@ -205,6 +206,17 @@ const eye=(id,x)=>`<span class="pw">${x}<button type="button" data-act="eye" dat
 const field=(id,l,t,a='')=>{const x=`<input id="${id}" name="${id.slice(2)}" type="${t}" required ${a}>`;return`<label for="${id}" style="display:block;margin-top:14px;font-weight:500">${l}</label>${t==='password'?eye(id,x):x}`};
 const GATE={retry:()=>`<div class="empty"><p style="margin-bottom:12px">تعذّر تحميل البيانات.</p><button type="button" class="pri" data-act="retry">إعادة المحاولة</button></div>`};
 // ===== الأقسام =====
+// نتائج الاختبار (للإدارة): عدد من اختار كل خيار، بلا أسماء
+const qres=q=>{const n=(D.results||[]).find(r=>r.qid===q.id)?.n||[0,0,0,0],t=n.reduce((a,b)=>a+b,0);return{n,t,ok:n[+q.correct]||0}};
+const quizTotals=()=>D.quiz.reduce((a,q)=>{const r=qres(q);a.t+=r.t;a.ok+=r.ok;return a},{t:0,ok:0});
+function quizResults(){
+  const T=quizTotals();
+  return head('نتائج الاختبار',B('quiz','إضافة سؤال','','pri'))+(D.quiz.length?`<p class="mute">تصل إجابات الحاضرين بلا أسماء. كل جهاز يُحسب مرة واحدة في كل سؤال.</p>
+  <div class="kpi"><a href="#quiz"><b>${D.quiz.length}</b>عدد الأسئلة</a><a href="#quiz"><b>${T.t}</b>عدد الإجابات</a><a href="#quiz"><b>${T.t?pct(T.ok,T.t)+'%':'-'}</b>نسبة الإجابات الصحيحة</a></div>
+  <ul class="list">${D.quiz.map(q=>{const r=qres(q);return`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3><p class="mute small" style="margin:4px 0 8px">${r.t?`أجاب ${r.t}، أصاب منهم ${pct(r.ok,r.t)}%`:'لم يُجب أحد بعد.'}</p>${(q.opts||[]).map((o,i)=>bar((i===+q.correct?'✓ ':'')+o,r.n[i]||0,r.t)).join('')}<div>${B('quiz','تعديل',q.id,'lnk')}${B('del','حذف','quiz/'+q.id,'lnk del')}</div></li>`}).join('')}</ul>`:empty('لا توجد أسئلة بعد. أضف أسئلة لكل محور، ثم تظهر هنا نتائج الحاضرين.',B('quiz','إضافة سؤال','','pri')))
+}
+const quizCard=()=>{const T=quizTotals(),hard=D.quiz.map(q=>({q,...qres(q)})).filter(x=>x.t).sort((a,b)=>a.ok/a.t-b.ok/b.t)[0];
+  return`<h3 style="margin-top:32px">نتائج الاختبار</h3>${T.t?`<p style="margin:8px 0">${T.t} إجابة، الصحيح منها <b>${pct(T.ok,T.t)}%</b></p>${hard?`<p class="mute small">أصعب سؤال: ${E(hard.q.text)} (${pct(hard.ok,hard.t)}% أصابوا)</p>`:''}`:'<p class="mute">لم يُجب أحد عن الاختبار بعد.</p>'}<a class="btn" href="#quiz" style="margin-top:10px">عرض النتائج</a>`};
 const V={
 login:()=>`<form id="gate" style="max-width:420px;margin:auto"><h2>دخول الإدارة</h2><p class="mute">للمنظم فقط. لا يحتاج الكوادر إلى حساب.</p>${field('g-code','اسم المستخدم','text','autocomplete="username" autocapitalize="none"')}${field('g-password','كلمة المرور','password','autocomplete="current-password"')}<p id="gerr" class="del" role="alert" style="margin-top:10px"></p><button class="pri" style="width:100%;margin-top:14px;min-height:50px">دخول</button></form>`,
 admin(){
@@ -216,6 +228,7 @@ admin(){
   <h3 style="margin-top:32px">الحضور في كل لقاء</h3>${held.length?held.map(s=>bar(s.title,nAtt(s.id),P.length)).join(''):'<p class="mute">تظهر النسب بعد تسجيل أول حضور.</p>'}</section>
   <section><h3>أسئلة تنتظر الإجابة</h3>${Q.length?`<ul class="list">${Q.slice(0,5).map(q=>`<li>${E(q.text)}<div>${B('answer','كتابة الإجابة',q.id,'lnk')}</div></li>`).join('')}</ul>${Q.length>5?'<a class="btn" href="#questions">عرض كل الأسئلة</a>':''}`:'<p class="mute">لا أسئلة معلّقة.</p>'}
   <h3 style="margin-top:32px">من آراء الحاضرين</h3>${words.length?`<ul class="list">${words.map(x=>`<li>${E(x.note)}<br><small class="mute">${E((S.find(s=>s.id===x.sid)||{}).title||'')}، ${E(x.rating)} من 5</small></li>`).join('')}</ul>`:'<p class="mute">لا ملاحظات بعد.</p>'}
+  ${quizCard()}
   <h3 style="margin-top:32px">إدارة المحتوى</h3><div class="row" style="margin-top:10px">${B('lib','إضافة مادة للمكتبة')}${B('quiz','إضافة سؤال اختبار')}<button type="button" data-act="report">نسخ تقرير الحضور</button><a class="btn" href="#plan">خطة العمل</a></div></section></div>${account()}`},
 sessions(){
   const s=sess().find(x=>x.id===sel)||sess()[0],sv=D.surveys.filter(x=>x.sid===s.id),avg=sv.length?(sv.reduce((t,x)=>t+(+x.rating||0),0)/sv.length).toFixed(1):'';
@@ -238,8 +251,9 @@ questions(){
 library(){
   return head('المكتبة',B('lib','إضافة مادة','','pri'))+'<p class="mute">مقاطع دعوية، نشرات شهرية، كتيبات، ورسائل جاهزة للنشر في مجموعات واتساب وتلغرام.</p>'+(D.library.length?TYPES.map((t,i)=>{const L=D.library.filter(x=>+x.type===i);return L.length?`<h3 style="margin-top:28px">${t}</h3><ul class="list">${L.map(x=>`<li><b>${E(x.title)}</b> <small class="mute">${E(ax(x.axis))}</small>${x.body?`<p style="white-space:pre-wrap">${E(x.body)}</p>`:''}<div class="row">${/^https:\/\//.test(x.url)?`<a class="btn" href="${E(x.url)}" target="_blank" rel="noopener">فتح الرابط</a>`:''}<button type="button" data-act="share" data-id="${E(x.id)}">نسخ للنشر</button>${B('lib','تعديل',x.id,'lnk')}${B('del','حذف','library/'+x.id,'lnk del')}</div></li>`).join('')}</ul>`:''}).join(''):empty('المكتبة فارغة. أضف رابط مقطع أو نص رسالة توجيهية.'))},
 quiz(){
+  if(api&&can)return quizResults();
   const done=D.quiz.filter(q=>q.id in pick),ok=done.filter(q=>pick[q.id]===+q.correct).length;
-  return head('اختبارات قصيرة',B('quiz','إضافة سؤال','','pri'))+(D.quiz.length?`<p>${done.length?`أجبت عن ${done.length} من ${D.quiz.length}، والصحيح ${ok}. <button type="button" class="lnk" data-act="reset">إعادة الاختبار</button>`:'اختر إجابة لتعرف النتيجة مباشرة.'}</p><ul class="list">${D.quiz.map(q=>`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3>${(q.opts||[]).map((o,i)=>{const p=pick[q.id],a=p!=null;return`<button type="button" class="opt ${a&&i===+q.correct?'ok':a&&p===i?'no':''}" data-act="pick" data-id="${E(q.id)}" data-i="${i}" ${a?'disabled':''}>${E(o)}${a&&i===+q.correct?' (الإجابة الصحيحة)':a&&p===i?' (إجابتك)':''}</button>`}).join('')}<div>${B('quiz','تعديل',q.id,'lnk')}${B('del','حذف','quiz/'+q.id,'lnk del')}</div></li>`).join('')}</ul>`:empty('لا توجد أسئلة بعد. يضيف المحاضر أسئلة كل محور، ثم يختبر الحاضرون فهمهم.'))},
+  return head('اختبارات قصيرة',B('quiz','إضافة سؤال','','pri'))+(D.quiz.length?`${done.length?`<div class="empty" style="margin:16px 0"><p>نتيجتك</p><p class="big" style="margin:6px 0">${ok} من ${done.length}</p><p class="mute small">${done.length<D.quiz.length?`أجبت عن ${done.length} من ${D.quiz.length} أسئلة. `:'أجبت عن كل الأسئلة. '}تُحفظ نتيجتك على هذا الجهاز، وتصل إجاباتك إلى المنظم بلا اسم.</p><button type="button" class="lnk" data-act="reset">إعادة الاختبار</button></div>`:'<p>اختر إجابة لتعرف النتيجة مباشرة. تصل إجاباتك إلى المنظم بلا اسم.</p>'}<ul class="list">${D.quiz.map(q=>`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3>${(q.opts||[]).map((o,i)=>{const p=pick[q.id],a=p!=null;return`<button type="button" class="opt ${a&&i===+q.correct?'ok':a&&p===i?'no':''}" data-act="pick" data-id="${E(q.id)}" data-i="${i}" ${a?'disabled':''}>${E(o)}${a&&i===+q.correct?' (الإجابة الصحيحة)':a&&p===i?' (إجابتك)':''}</button>`}).join('')}<div>${B('quiz','تعديل',q.id,'lnk')}${B('del','حذف','quiz/'+q.id,'lnk del')}</div></li>`).join('')}</ul>`:empty('لا توجد أسئلة بعد. يضيف المحاضر أسئلة كل محور، ثم يختبر الحاضرون فهمهم.'))},
 plan(){return`<h2>خطة العمل</h2><p style="max-width:70ch;margin-top:10px">تأتي هذه الخطة بهدف تعزيز الوعي الشرعي والأخلاقي لدى العاملين في الشؤون الطبية، بما ينعكس إيجابًا على أدائهم المهني، ويعزز روح الانضباط، الرحمة، واحترام القيم الإسلامية في التعامل مع المرضى والزملاء.</p><div class="axes">${PLAN.map(p=>`<div><h3>${p[0]}</h3><ul class="pl">${p[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}<div><h3>المخاطر وطرق معالجتها</h3>${RISK.map(r=>`<p style="margin-top:12px"><b class="del">${r[0]}</b><br>${r[1]}</p>`).join('')}</div></div><p style="max-width:70ch;margin-top:32px">تهدف هذه الخطة إلى بناء بيئة عمل صحية تجمع بين المهنية الطبية والقيم الشرعية، بما يعزز جودة الخدمة المقدمة للمرضى ويرفع مستوى الانسجام داخل المشفى العسكري.</p>`}};
 const view=()=>{let h=location.hash.slice(1);if(h==='login')h='admin';if(!api)return V[h]&&h!=='admin'?h:'sessions';if(h==='admin'||!h)return can?'admin':h?'login':'sessions';return V[h]&&(can||h!=='people')?h:'sessions'};
 function draw(){
@@ -310,8 +324,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a0==='opencheck'||a0==='closecheck'){b.disabled=true;await act('open',{sid:id,on:a0==='opencheck'});b.disabled=false;return}
   if(a0==='go'){const S=sess(),n=S[S.findIndex(s=>s.id===sel)+ +id];if(n){sel=n.id;draw()}return}
   if(a0==='sel'){sel=id;draw()}
-  if(a0==='pick'){pick[id]=+b.dataset.i;draw()}
-  if(a0==='reset'){pick={};draw()}
+  if(a0==='pick'){pick[id]=+b.dataset.i;my.quiz=pick;keepMy();draw();if(api&&!can)call('answer',{qid:id,pick:pick[id],dev:my.dev}).catch(()=>{})}
+  if(a0==='reset'){pick={};my.quiz=pick;keepMy();draw()}
   if(a0==='del'){const[c,i]=id.split('/');if(c==='sessions')sel='';remove(c,i)}
   if(a0==='weekly'){b.disabled=true;let last=null;for(const s of sess()){if(s.date){last=s.date;continue}const d=loc(last);d.setDate(d.getDate()+7);last=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');if(!await save('sessions',s.id,{...s,date:last}))break}}
   if(a0==='invite'){const s=sess().find(x=>x.id===id);copy(`السلام عليكم ورحمة الله وبركاته\nندعوكم إلى لقاء: ${s.title} (${s.method})\nالتاريخ: ${fmt(s.date,1)}${s.time?'\nالساعة: '+s.time:''}\nالمكان: ${s.place}${s.speaker?'\nالمحاضر: '+s.speaker:''}\nالمدة: 40 - 45 دقيقة`)}

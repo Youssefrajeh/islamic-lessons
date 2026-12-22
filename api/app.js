@@ -21,6 +21,7 @@ function connect() {
         db.collection('tokens').createIndex({ uid: 1 }),
         db.collection('limits').createIndex({ exp: 1 }, { expireAfterSeconds: 0 }),
         db.collection('attendance').createIndex({ pid: 1 }),
+        db.collection('answers').createIndex({ qid: 1 }),
       ]);
       return db;
     })();
@@ -81,6 +82,10 @@ async function state(db, me) {
     all('sessions'), me ? all('attendance') : [], me ? all('surveys') : [],
     all('questions', me ? {} : { answer: { $ne: '' } }), all('library'), all('quiz'), all('checkins', { exp: { $gt: new Date() } }),
   ]);
+  // نتائج الاختبار للإدارة فقط: عدد من اختار كل خيار في كل سؤال، بلا أي هوية
+  const picks = me ? await db.collection('answers').aggregate([{ $group: { _id: { q: '$qid', p: '$pick' }, n: { $sum: 1 } } }]).toArray() : [];
+  const results = {};
+  for (const { _id, n } of picks) (results[_id.q] ||= [0, 0, 0, 0])[_id.p] = n;
   return {
     me: me && { id: me._id, name: me.code, must: !!me.must },
     people: people.map(p => ({ id: p._id, name: p.code, cat: p.cat })),
@@ -88,6 +93,7 @@ async function state(db, me) {
     surveys: surveys.map(s => ({ id: s._id, sid: s.sid, rating: s.rating, note: s.note })).sort((a, b) => (a.id < b.id ? -1 : 1)),
     questions: questions.map(out), library: library.map(out), quiz: quiz.map(out),
     open: open.map(c => ({ sid: c._id, exp: +c.exp, ...(me ? { code: c.code } : {}) })),
+    ...(me ? { results: Object.entries(results).map(([qid, n]) => ({ qid, n })) } : {}),
   };
 }
 
@@ -122,6 +128,15 @@ const OPEN = {
     const sid = docId(b.sid), dev = typeof b.dev === 'string' && /^[a-z0-9]{12,40}$/.test(b.dev) ? b.dev : bad();
     await limit(db, 'survey:' + ip, 200, 36e5);
     await db.collection('surveys').replaceOne({ _id: sid.slice(0, 15) + '_' + sha(sid + dev).slice(0, 24) }, { sid, rating: int(b.rating, 1, 5), note: str(b.note, 2000) }, { upsert: true });
+  },
+  // إجابة اختبار بلا اسم: سجل واحد لكل جهاز في كل سؤال، والإجابة الجديدة تحل محل القديمة
+  async answer(db, b, ip) {
+    const qid = docId(b.qid), dev = typeof b.dev === 'string' && /^[a-z0-9]{12,40}$/.test(b.dev) ? b.dev : bad();
+    await limit(db, 'answer:' + ip, 600, 36e5);
+    const q = await db.collection('quiz').findOne({ _id: qid });
+    if (!q) bad();
+    const pick = int(b.pick, 0, q.opts.length - 1);
+    await db.collection('answers').replaceOne({ _id: qid.slice(0, 15) + '_' + sha(qid + dev).slice(0, 24) }, { qid, pick }, { upsert: true });
   },
   async checkin(db, b, ip) {
     const sid = docId(b.sid), name = codeOf(b.name), code = str(b.code, 10, true);
@@ -170,11 +185,17 @@ const ADMIN = {
   async save(db, me, b) {
     if (!Object.hasOwn(CLEAN, b.col)) bad();
     if (!b.data || typeof b.data !== 'object') bad();
-    await db.collection(b.col).replaceOne({ _id: docId(b.id) }, CLEAN[b.col](b.data), { upsert: true });
+    const _id = docId(b.id), data = CLEAN[b.col](b.data);
+    if (b.col === 'quiz') { // تغيّرت الخيارات أو الإجابة الصحيحة: النتائج القديمة لم تعد صالحة
+      const old = await db.collection('quiz').findOne({ _id });
+      if (old && (JSON.stringify(old.opts) !== JSON.stringify(data.opts) || old.correct !== data.correct)) await db.collection('answers').deleteMany({ qid: _id });
+    }
+    await db.collection(b.col).replaceOne({ _id }, data, { upsert: true });
   },
   async del(db, me, b) {
     if (!Object.hasOwn(CLEAN, b.col) && b.col !== 'surveys') bad();
     await db.collection(b.col).deleteOne({ _id: docId(b.id) });
+    if (b.col === 'quiz') await db.collection('answers').deleteMany({ qid: b.id });
   },
   async att(db, me, b) {
     const pid = docId(b.pid);
