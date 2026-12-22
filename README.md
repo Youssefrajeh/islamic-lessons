@@ -19,3 +19,10 @@
 إن نسيت كلمة المرور: ضع قيمة جديدة في `SETUP_KEY`، أعد النشر، ثم ادخل باسم `admin` والقيمة الجديدة.
 
 على GitHub Pages لا توجد واجهة خلفية، فتُحفظ البيانات في المتصفح فقط.
+
+## تطبيق أندرويد
+
+- `app/islamic-lessons.apk`: آخر نسخة من التطبيق، وتُنزَّل من `/app/islamic-lessons.apk`.
+- `app/version.json`: يقرؤه التطبيق عند فتحه؛ إن كان `versionCode` أكبر من نسخته عرض على المستخدم التحديث.
+
+لنشر تحديث: ابنِ APK برقم `versionCode` أكبر، ضعه مكان `app/islamic-lessons.apk`، ثم حدّث `versionCode` و`versionName` و`notes` في `app/version.json` وادفع إلى `main`.
