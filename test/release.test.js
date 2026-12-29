@@ -20,8 +20,15 @@ test('home-screen icon and social preview match the website metadata', () => {
     assert.equal(png.toString('ascii', 1, 4), 'PNG');
     return [png.readUInt32BE(16), png.readUInt32BE(20)];
   };
-  assert.match(page, /rel="apple-touch-icon" href="icon\.png"/);
-  assert.deepEqual(size('icon.png'), [192, 192]);
+  assert.match(page, /rel="apple-touch-icon" sizes="180x180" href="icons\/apple-touch-icon\.png"/);
+  assert.deepEqual(size('icons/apple-touch-icon.png'), [180, 180]);
+  assert.match(page, /rel="manifest" href="site\.webmanifest"/);
+  const manifest = JSON.parse(readFileSync('site.webmanifest', 'utf8'));
+  for (const [purpose, side] of [['any', 192], ['any', 512], ['maskable', 512]]) {
+    const icon = manifest.icons.find(i => i.purpose === purpose && i.sizes === `${side}x${side}`);
+    assert.ok(icon, `Missing ${side}px ${purpose} icon`);
+    assert.deepEqual(size(icon.src), [side, side]);
+  }
   const og = name => page.match(new RegExp(`property="og:${name}" content="([^"]+)"`))[1];
   assert.equal(og('image'), new URL('share.png', og('url')).href);
   assert.deepEqual(size('share.png'), [Number(og('image:width')), Number(og('image:height'))]);

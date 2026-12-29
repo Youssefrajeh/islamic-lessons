@@ -20,7 +20,7 @@ const password = randomBytes(18).toString('hex');
 let browser, server, client, admin, mobile, second, origin;
 const errors = [];
 const clicked = new Set();
-const types = {html:'text/html; charset=utf-8',js:'application/javascript',png:'image/png',woff2:'font/woff2'};
+const types = {html:'text/html; charset=utf-8',js:'application/javascript',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json'};
 
 async function serve(req,res){
   for(const {key,value} of headers)res.setHeader(key,value);
@@ -33,7 +33,7 @@ async function serve(req,res){
     return handler(req,res);
   }
   const name=req.url.slice(1)||'index.html';
-  if(!/^(index\.html|website\.js|icon\.png|logo\.png|fonts\/plex-arabic-[457]00\.woff2)$/.test(name)){
+  if(!/^(index\.html|website\.js|site\.webmanifest|icons\/[a-z0-9-]+\.png|icon\.png|logo\.png|fonts\/plex-arabic-[457]00\.woff2)$/.test(name)){
     res.writeHead(404);res.end();return;
   }
   res.setHeader('Content-Type',types[name.split('.').pop()]);
