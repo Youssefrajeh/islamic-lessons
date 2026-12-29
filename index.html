@@ -102,6 +102,15 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:c
 .big{font:700 44px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif}
 .axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 36px;margin-top:20px}.axes div{border-top:3px solid #2a9aa5;padding-top:12px}
 .opt{display:flex;width:100%;justify-content:flex-start;text-align:start;margin-top:8px}.opt.ok{border:2px solid #2a9aa5;background:var(--tile)}.opt.no{border:2px solid var(--pom)}
+#foot{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;padding:0 16px 20px}
+#foot a{padding-block:10px}
+.policy{max-width:760px;margin-inline:auto}
+.policy h1{font-size:clamp(26px,4vw,36px)}
+.policy h2{font-size:24px;color:var(--act);margin-bottom:12px}
+.policy section{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.policy h3{margin:20px 0 4px;font-size:19px}
+.policy .summary{margin-top:16px;padding:14px 18px;background:var(--tile);border-inline-start:4px solid #2a9aa5}
+.policy li+li,.policy p+p{margin-top:8px}
 .steps li,.pl li{margin-bottom:6px}.pl{padding-inline-start:20px;margin:12px 0 0}
 input,select,textarea{width:100%;min-height:44px;border:1px solid var(--mute);border-radius:8px;background:var(--card);padding:8px 12px}textarea{min-height:96px}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));padding:22px;max-height:88vh;overflow:auto}dialog{overscroll-behavior:contain}dialog::backdrop{background:#04162acc}
@@ -116,7 +125,49 @@ dialog .row{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#0c2238;color:#fff;border-radius:10px;padding:8px 16px;display:none;gap:12px;align-items:center;z-index:20}#toast.on{display:flex}#toast button{background:none;border:0;color:#8fe3e6;font-weight:700}
 </style>
 <main class="band"><div class="in" id="view"></div></main>
-<footer id="foot" hidden style="text-align:center;padding:0 16px 20px"><a href="#privacy" class="mute small">الخصوصية</a> · <a href="#admin" class="mute small" style="display:inline-block;padding:12px">دخول الإدارة</a></footer>
+<footer id="foot" hidden>
+  <a href="#privacy" class="mute small">الخصوصية وشروط الاستخدام</a>
+  <a href="#admin" class="mute small">دخول الإدارة</a>
+</footer>
+<template id="policy">
+  <article class="policy">
+    <h1>الخصوصية وشروط الاستخدام</h1>
+    <p class="summary">يمكنك تصفّح الدروس دون إنشاء حساب. لا يطلب الموقع عنوان بريدك الإلكتروني ولا يجمعه تلقائيًا. إذا كتبته في سؤال أو ملاحظة، فسيُحفظ ضمن النص الذي ترسله.</p>
+    <section>
+      <h2>سياسة الخصوصية</h2>
+      <h3>ما البيانات التي نستخدمها؟</h3>
+      <ul class="pl">
+        <li><strong>الحضور.</strong> تسجّل الإدارة اسمك أو رقمك الوظيفي وفئتك المهنية. نستخدم هذه البيانات لتأكيد حضورك وإعداد التقارير. نحفظ وقت تسجيل الحضور، ويمكن للإدارة الاطّلاع على سجلّ اللقاءات التي حضرتها.</li>
+        <li><strong>الأسئلة.</strong> تستلم الإدارة نص السؤال ومحوره ووقت إرساله دون إرفاق اسمك. بعد الإجابة، يظهر السؤال والجواب لجميع زوّار الموقع، بما في ذلك أي تفاصيل كتبتها عن نفسك.</li>
+        <li><strong>التقييمات والاختبارات.</strong> نحتفظ بتقييمك وملاحظتك الاختيارية وإجاباتك لتحسين الدروس وقياس الفهم. ترى الإدارة التقييمات والملاحظات دون أسماء، وتظهر لها نتائج الاختبارات مجمّعة.</li>
+      </ul>
+      <h3>ما الذي يُحفظ على جهازك؟</h3>
+      <p>يحفظ المتصفّح آخر اسم أو رقم وظيفي أدخلته، وسجلّ حضورك على هذا الجهاز، وتقييماتك وإجاباتك. يرسل الموقع معرّفًا عشوائيًا خاصًا بالمتصفّح مع التقييمات وإجابات الاختبار لتحديث مشاركتك عند تعديلها.</p>
+      <p>عند استخدام جهاز مشترك، قد يرى المستخدم التالي بياناتك. يمكنك مسح بيانات الموقع من إعدادات المتصفّح لإزالة النسخة المحلية. تبقى السجلات المحفوظة على الخادم.</p>
+      <h3>كيف تعمل الخدمات التقنية؟</h3>
+      <p>نستخدم عنوان الإنترنت <bdi>IP</bdi> للحد من الطلبات المتكررة. يُحفظ لهذا الغرض معرّف مشتق من العنوان لفترة مؤقتة. عند دخول الإدارة، يحفظ المتصفّح رمز الجلسة وتنتهي صلاحيتها بعد خمس دقائق من عدم النشاط.</p>
+      <p>تستضيف <bdi>Vercel</bdi> الموقع، وتُخزّن سجلات المنصة في <bdi>MongoDB Atlas</bdi>. عند تحميل الخطوط من <bdi>Google Fonts</bdi> يتصل متصفّحك بالخدمة، فيظهر لها عنوان الإنترنت. عند فتح رابط خارجي أو مشاركة دعوة عبر واتساب، تسري سياسة الخصوصية الخاصة بالخدمة التي تفتحها.</p>
+      <h3>مدة الاحتفاظ وطلبات التصحيح والحذف</h3>
+      <p>لا يحدّد الموقع موعدًا تلقائيًا لحذف سجلات الحضور والأسئلة والتقييمات والإجابات. للاستفسار عن بياناتك أو طلب تصحيحها أو حذفها، تواصل مع منظّم اللقاء واذكر عنوان اللقاء وتاريخه. قد يصعب تحديد مشاركة أُرسلت دون اسم.</p>
+    </section>
+    <section>
+      <h2>شروط الاستخدام</h2>
+      <ul class="pl">
+        <li>استخدم المنصة للتعلّم، واحترم المحاضرين والمشاركين في أسئلتك وملاحظاتك.</li>
+        <li>حافظ على سرّية المعلومات الطبية والشخصية والعسكرية. لا تنشر أسماء المرضى أو صورهم أو تفاصيل تكشف هويتهم، ولا تذكر معلومات حسّاسة عن العاملين أو المنشآت.</li>
+        <li>سجّل حضورك بنفسك. يُمنع انتحال هوية شخص آخر أو تسجيل الحضور نيابة عنه أو مشاركة رمز الحضور مع الغائبين.</li>
+        <li>احترم حقوق أصحاب المواد التعليمية، والتزم بأذونات النسخ وإعادة النشر الخاصة بكل مادة.</li>
+        <li>المحتوى للتثقيف العام. ارجع إلى المختصين في المسائل الطبية والشرعية الفردية، والتزم بالتعليمات المعتمدة في جهة عملك.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>حول المنصة</h2>
+      <p>تساعد منصة الدروس الشرعية الكوادر الطبية العسكرية على متابعة اللقاءات وتنمية معارفها الشرعية والأخلاقية في بيئة العمل.</p>
+      <p><strong>تصميم وتطوير</strong> يوسف راجح · <bdi lang="en">Youssef Rajeh</bdi></p>
+      <p class="mute small">إصدار الموقع <bdi>1.0.0</bdi></p>
+    </section>
+  </article>
+</template>
 <dialog id="dlg" aria-labelledby="dt"><form id="frm"><h2 id="dt"></h2><div id="flds"></div><p id="ferr" class="del" role="alert"></p><div class="row"><button class="pri">حفظ</button><button type="button" id="cancel">إلغاء</button></div></form></dialog>
 <div id="toast" role="status"><span></span><button type="button">تراجع</button></div>
 <script>
@@ -200,6 +251,7 @@ async function remove(c,id){
 let tt;function toast(t,undo,label='تراجع',ms=6000){const el=$('#toast');el.firstElementChild.textContent=t;el.lastElementChild.hidden=!undo;el.lastElementChild.textContent=label;el.lastElementChild.onclick=()=>{undo?.();el.classList.remove('on')};el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),ms)}
 async function boot(){
   try{token=localStorage.getItem('durus-token')||''}catch{}
+  if(location.hash==='#privacy'){$('#hero').hidden=true;$('#view').innerHTML=V.privacy()}
   note('جارٍ التحميل…');
   try{api=true;await load();return calm()}
   catch(e){
@@ -257,11 +309,7 @@ const quizCard=()=>{const T=quizTotals(),hard=D.quiz.map(q=>({q,...qres(q)})).fi
 const invitation=s=>['السلام عليكم ورحمة الله وبركاته','ندعوكم إلى لقاء «'+s.title+'»',fmt(s.date,1),s.time&&'الساعة '+s.time,s.place&&'المكان: '+s.place,s.speaker&&'المحاضر: '+s.speaker,location.origin+location.pathname+'#sessions/'+s.id].filter(Boolean).join('\n');
 const filterBox=()=>'<input type="search" id="filter" aria-label="بحث" placeholder="ابحث بالعنوان أو الموضوع" style="margin-top:16px"><p id="noResults" hidden>لا توجد نتائج مطابقة.</p>';
 const V={
-privacy:()=>`<h2>الخصوصية واستخدام البيانات</h2>
-<h3>الحضور</h3><p>يظهر اسمك أو رقمك الوظيفي وسجل حضورك للإدارة. يُحفظ آخر اسم أدخلته وسجل مشاركتك في هذا المتصفح.</p>
-<h3>الأسئلة والتقييمات</h3><p>يظهر السؤال وإجابته للجميع بعد الرد عليه. تُرسل الأسئلة والتقييمات وإجابات الاختبار دون اسم. لا تذكر أي معلومات تحدّد هويتك أو هوية مريض. ترى الإدارة ملاحظات التقييم ونتائج الاختبار المجمّعة.</p>
-<h3>استخدام جهاز مشترك</h3><p>يستخدم الموقع معرّفًا محليًا لتحديث تقييمك وإجاباتك. مسح بيانات الموقع من المتصفح يزيل النسخة المحلية فقط. راجع منظّم اللقاء للاستفسار عن بيانات الحضور أو طلب تصحيحها.</p>`,
-
+privacy:()=>$('#policy').innerHTML,
 login:()=>`<form id="gate" style="max-width:420px;margin:auto"><h2>دخول الإدارة</h2><p class="mute">للمنظم فقط. لا تحتاج الكوادر إلى حساب.</p>${field('g-code','اسم المستخدم','text','autocomplete="username" autocapitalize="none"')}${field('g-password','كلمة المرور','password','autocomplete="current-password"')}<p id="gerr" class="del" role="alert" style="margin-top:10px"></p><button class="pri" style="width:100%;margin-top:14px;min-height:50px">دخول</button></form>`,
 admin(){
   const S=sess(),held=S.filter(heldSession),P=D.people,Q=D.questions.filter(q=>!q.answer),sv=D.surveys,words=sv.filter(x=>x.note).slice(0,5),n=upcoming();
@@ -293,7 +341,7 @@ people(){
   <section><h3>نسبة الحضور لكل لقاء</h3>${held.length?held.map(s=>bar(s.title,nAtt(s.id),D.people.length)).join(''):'<p class="mute">تظهر النسب عند تحديد حالة اللقاء «منتهٍ».</p>'}<h3 style="margin-top:28px">نسبة الحضور لكل فئة</h3>${CATS.map((c,i)=>{const g=D.people.filter(p=>+p.cat===i);return g.length&&held.length?bar(c,held.reduce((t,s)=>t+g.filter(p=>att(s.id,p.id)).length,0),g.length*held.length):`<p class="small mute">${c}: ${g.length?'مسجّل '+g.length:'لا أحد بعد'}</p>`}).join('')}</section></div>`:empty('لم يُسجَّل أحد بعد. يمكنك لصق قائمة كاملة، كل اسم أو رقم وظيفي في سطر.'))},
 questions(){
   const L=[...D.questions].sort((a,b)=>!!a.answer-!!b.answer||(b.at||0)-(a.at||0));
-  return head('سؤال وجواب',BA('ask','طرح سؤال','','pri'))+'<p class="mute">يرجى عدم ذكر أسماء المرضى أو أي تفاصيل تكشف هويتهم. تُرسل الأسئلة بلا اسم، ويجيب عنها محاضر مختص في العلوم الشرعية.'+(api&&!can?' يظهر سؤالك هنا بعد الإجابة عنه.':'')+'</p>'+(L.length?filterBox()+`<ul class="list">${L.map(q=>`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3>${q.answer?`<p style="white-space:pre-wrap;margin-top:6px">${E(q.answer)}</p>${q.by?`<small class="mute">أجاب: ${E(q.by)}</small>`:''}`:'<p class="del">بانتظار الإجابة</p>'}<div>${B('answer',q.answer?'تعديل الإجابة':'كتابة الإجابة',q.id,'lnk')}${B('del','حذف','questions/'+q.id,'lnk del')}</div></li>`).join('')}</ul>`:empty('لا توجد أسئلة منشورة بعد. يمكنك طرح سؤالك الآن.'))},
+  return head('سؤال وجواب',BA('ask','طرح سؤال','','pri'))+'<p class="mute">يرجى عدم ذكر أسماء المرضى أو أي تفاصيل تكشف هويتهم. تُرسل الأسئلة بلا اسم، ويجيب عنها محاضر مختص في العلوم الشرعية.'+(api&&!can?' يظهر سؤالك وجوابه للجميع بعد الردّ عليه.':'')+'</p>'+(L.length?filterBox()+`<ul class="list">${L.map(q=>`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3>${q.answer?`<p style="white-space:pre-wrap;margin-top:6px">${E(q.answer)}</p>${q.by?`<small class="mute">أجاب: ${E(q.by)}</small>`:''}`:'<p class="del">بانتظار الإجابة</p>'}<div>${B('answer',q.answer?'تعديل الإجابة':'كتابة الإجابة',q.id,'lnk')}${B('del','حذف','questions/'+q.id,'lnk del')}</div></li>`).join('')}</ul>`:empty('لا توجد أسئلة منشورة بعد. يمكنك طرح سؤالك الآن.'))},
 library(){
   return head('المكتبة',B('lib','إضافة مادة','','pri'))+'<p class="mute">مقاطع دعوية، نشرات شهرية، كتيبات، ورسائل جاهزة للنشر في مجموعات واتساب وتلغرام.</p>'+(D.library.length?filterBox()+TYPES.map((t,i)=>{const L=D.library.filter(x=>+x.type===i);return L.length?`<h3 style="margin-top:28px">${t}</h3><ul class="list">${L.map(x=>`<li><b>${E(x.title)}</b> <small class="mute">${E(ax(x.axis))}</small>${x.body?`<p style="white-space:pre-wrap">${E(x.body)}</p>`:''}<div class="row">${/^https:\/\//.test(x.url)?`<a class="btn" href="${E(x.url)}" target="_blank" rel="noopener">فتح الرابط</a>`:''}<button type="button" data-act="share" data-id="${E(x.id)}">نسخ للنشر</button>${B('lib','تعديل',x.id,'lnk')}${B('del','حذف','library/'+x.id,'lnk del')}</div></li>`).join('')}</ul>`:''}).join(''):empty(can?'أضف أول مادة للمكتبة.':'ستُتاح المواد التعليمية هنا فور نشرها.'))},
 quiz(){
@@ -307,7 +355,11 @@ plan(){
 const view=()=>{let h=location.hash.slice(1);if(h.startsWith('sessions/'))h='sessions';if(h==='login')h='admin';if(!Object.hasOwn(V,h))h='';if(!api)return V[h]&&!['admin','login'].includes(h)?h:'sessions';if(h==='admin'||!h)return can?'admin':h?'login':'sessions';return V[h]&&(can||h!=='people')?h:'sessions'};
 function draw(){
   const v=view(),f=document.activeElement?.id,pos=f==='find'?$('#find').selectionStart:0;
-  $('#nav').hidden=!!gate;$('#who').hidden=!(api&&me&&!gate);$('#who span').textContent=me?me.name+' (الإدارة)':'';$('nav a[href="#people"]').hidden=api&&!can;$('#foot').hidden=!(api&&!can&&!gate&&v!=='login');$('#navadm').hidden=!(api&&can);$('#nav').classList.toggle('adm',api&&can);if(gate){$('#hero').hidden=true;$('#view').innerHTML=GATE[gate]();return}
+  $('#nav').hidden=!!gate;$('#who').hidden=!(api&&me&&!gate);$('#who span').textContent=me?me.name+' (الإدارة)':'';$('nav a[href="#people"]').hidden=api&&!can;
+  $('#foot a[href="#admin"]').hidden=!api||can||!!gate||v==='login';
+  $('#foot a[href="#privacy"]').hidden=v==='privacy';
+  $('#foot').hidden=!$('#foot a:not([hidden])');
+  $('#navadm').hidden=!(api&&can);$('#nav').classList.toggle('adm',api&&can);if(gate){$('#hero').hidden=true;$('#view').innerHTML=v==='privacy'?V.privacy():GATE[gate]();return}
   const S=sess(),u=upcoming();
   if(!sel&&location.hash.startsWith('#sessions/'))sel=location.hash.slice(10);
   if(!S.some(s=>s.id===sel))sel=(S.find(s=>isOpen(s.id))||u||S[0])?.id||'';
@@ -329,7 +381,7 @@ function draw(){
   document.querySelectorAll('[data-act=go]').forEach(b=>b.disabled=!S[at+ +b.dataset.id]);
   if(v!=='sessions')shown='';
   if(shown!==sel&&v==='sessions'){shown=sel;const e=A.querySelector('[aria-pressed=true]');if(e){const x=e.getBoundingClientRect(),y=A.getBoundingClientRect();A.scrollBy({left:x.left+x.width/2-y.left-y.width/2,behavior:'instant'})}}
-  if(!(v==='login'&&$('#gate')))$('#view').innerHTML=V[v]();
+  if(!(v==='login'&&$('#gate'))&&!(v==='privacy'&&$('#view .policy')))$('#view').innerHTML=V[v]();
   if(f&&!$('#dlg').open){const e=document.getElementById(f);e?.focus({preventScroll:true});if(f==='find')e?.setSelectionRange(pos,pos)}
 }
 // ===== النماذج =====
@@ -344,7 +396,7 @@ edit:{t:'تعديل اللقاء',c:'sessions',f:[['title','الموضوع','req
 addsess:{t:'إضافة لقاء',c:'sessions',f:null,get:()=>({place:'قاعة المشفى',axis:-1,n:Math.max(0,...sess().map(s=>s.n||0))+1})},
 person:{t:'الكوادر',c:'people',f:[['name','الاسم أو الرقم الوظيفي (كل واحد في سطر)','reqarea'],['cat','الفئة',CATS.map((c,i)=>[i,c])]]},
 survey:{t:'تقييم اللقاء',c:'surveys',f:[['rating','ما مدى استفادتك من اللقاء؟',[[5,'5 - كبيرة جدًا'],[4,'4 - كبيرة'],[3,'3 - متوسطة'],[2,'2 - قليلة'],[1,'1 - لم أستفد']]],['note','ملاحظة أو اقتراح (اختياري)','area']],get:id=>({sid:id,_new:1,...(api?my.sv[id]:{})})},
-ask:{t:'طرح سؤال',c:'questions',f:[['text','السؤال (تجنّب أي معلومات تكشف هوية المريض)','reqarea'],['axis','المحور',axO]],get:()=>({at:Date.now()})},
+ask:{t:'طرح سؤال',c:'questions',f:[['text','السؤال (سيُنشر بعد الإجابة، فتجنّب الأسماء والمعلومات الحسّاسة)','reqarea'],['axis','المحور',axO]],get:()=>({at:Date.now()})},
 answer:{t:'الإجابة',c:'questions',f:[['answer','نص الإجابة','reqarea'],['by','اسم المجيب']]},
 lib:{t:'مادة في المكتبة',c:'library',f:[['title','العنوان','req'],['type','النوع',TYPES.map((t,i)=>[i,t])],['url','الرابط (يبدأ بـ https://)','url'],['body','النص','area'],['axis','المحور',axO]]},
 quiz:{t:'سؤال اختبار',c:'quiz',f:[['text','السؤال','req'],['o0','الخيار الأول','req'],['o1','الخيار الثاني','req'],['o2','الخيار الثالث (اختياري)'],['o3','الخيار الرابع (اختياري)'],['correct','الإجابة الصحيحة',[[0,'الخيار الأول'],[1,'الخيار الثاني'],[2,'الخيار الثالث'],[3,'الخيار الرابع']]],['axis','المحور',axO]]}};
