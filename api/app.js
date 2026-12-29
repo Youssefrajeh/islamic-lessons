@@ -14,8 +14,12 @@ function connect() {
     try { attachDatabasePool(client); } catch {}
     ready = (async () => {
       await client.connect();
-      const db = client.db(process.env.MONGODB_DB || 'islamic_lessons');
+      const database = client.db(process.env.MONGODB_DB || 'islamic_lessons');
+      // Launch with empty content. Keep the original pilot collections intact for rollback.
+      const shared = new Set(['users', 'tokens', 'limits', 'meta']);
+      const db = { collection: name => database.collection(shared.has(name) ? name : 'live_' + name) };
       await Promise.all([
+        db.collection('staff').createIndex({ code: 1 }, { unique: true }),
         db.collection('users').createIndex({ code: 1 }, { unique: true }),
         db.collection('tokens').createIndex({ exp: 1 }, { expireAfterSeconds: 0 }),
         db.collection('tokens').createIndex({ uid: 1 }),
@@ -49,7 +53,10 @@ const codeOf = v => str(v, 60, true).normalize('NFKC').toLowerCase();
 const password = v => (typeof v === 'string' && v.length >= 8 && v.length <= 200 ? v : bad('weak_password'));
 const axis = v => int(v, -1, 5);
 const CLEAN = {
-  sessions: d => ({ title: str(d.title, 200, true), date: /^(\d{4}-\d\d-\d\d)?$/.test(str(d.date, 10)) ? str(d.date, 10) : bad(), time: /^(\d\d:\d\d)?$/.test(str(d.time, 5)) ? str(d.time, 5) : bad(), place: str(d.place, 200), speaker: str(d.speaker, 200), method: str(d.method, 200), notes: str(d.notes, 8000), axis: axis(d.axis), n: int(d.n ?? 99, 0, 9999) }),
+  program: d => ({ title: str(d.title, 200), body: str(d.body, 16000, true) }),
+  sessions: d => ({
+    status: ['draft','published','completed'].includes(d.status) ? d.status : bad(),
+    title: str(d.title, 200, true), date: /^(\d{4}-\d\d-\d\d)?$/.test(str(d.date, 10)) ? str(d.date, 10) : bad(), time: /^((?:[01]\d|2[0-3]):[0-5]\d)?$/.test(str(d.time, 5)) ? str(d.time, 5) : bad(), place: str(d.place, 200), speaker: str(d.speaker, 200), method: str(d.method, 200), notes: str(d.notes, 8000), axis: axis(d.axis), n: int(d.n ?? 99, 0, 9999) }),
   questions: d => ({ text: str(d.text, 2000, true), axis: axis(d.axis), answer: str(d.answer, 8000), by: str(d.by, 200), at: int(d.at ?? Date.now(), 0, 1e14) }),
   library: d => { const url = str(d.url, 1000); if (url && !/^https:\/\//.test(url)) bad(); return { title: str(d.title, 300, true), type: int(d.type, 0, 3), url, body: str(d.body, 8000), axis: axis(d.axis) }; },
   quiz: d => { if (!Array.isArray(d.opts) || d.opts.length < 2 || d.opts.length > 4) bad(); const opts = d.opts.map(o => str(o, 500, true)); return { text: str(d.text, 1000, true), opts, correct: int(d.correct, 0, opts.length - 1), axis: axis(d.axis) }; },
@@ -77,10 +84,10 @@ const out = ({ _id, ...d }) => ({ id: _id, ...d });
 // بلا حساب: المحتوى العام فقط. قائمة الأسماء والحضور والتقييمات والأسئلة غير المجابة للإدارة وحدها.
 async function state(db, me) {
   const all = (c, q = {}, o) => db.collection(c).find(q, o).toArray();
-  const [people, sessions, attendance, surveys, questions, library, quiz, open] = await Promise.all([
-    me ? all('users', { role: 'staff' }, { projection: { code: 1, cat: 1 } }) : [],
-    all('sessions'), me ? all('attendance') : [], me ? all('surveys') : [],
-    all('questions', me ? {} : { answer: { $ne: '' } }), all('library'), all('quiz'), all('checkins', { exp: { $gt: new Date() } }),
+  const [people, sessions, attendance, surveys, questions, library, quiz, open, program] = await Promise.all([
+    me ? all('staff', { role: 'staff' }, { projection: { code: 1, cat: 1 } }) : [],
+    all('sessions', me ? {} : { status: { $in: ['published','completed'] } }), me ? all('attendance') : [], me ? all('surveys') : [],
+    all('questions', me ? {} : { answer: { $ne: '' } }), all('library'), all('quiz'), all('checkins', { exp: { $gt: new Date() } }), all('program'),
   ]);
   // نتائج الاختبار للإدارة فقط: عدد من اختار كل خيار في كل سؤال، بلا أي هوية
   const picks = me ? await db.collection('answers').aggregate([{ $group: { _id: { q: '$qid', p: '$pick' }, n: { $sum: 1 } } }]).toArray() : [];
@@ -91,7 +98,7 @@ async function state(db, me) {
     people: people.map(p => ({ id: p._id, name: p.code, cat: p.cat })),
     sessions: sessions.map(out), attendance: attendance.map(a => ({ id: a._id, sid: a.sid, pid: a.pid })),
     surveys: surveys.map(s => ({ id: s._id, sid: s.sid, rating: s.rating, note: s.note })).sort((a, b) => (a.id < b.id ? -1 : 1)),
-    questions: questions.map(out), library: library.map(out), quiz: quiz.map(out),
+    program: program.map(out), questions: questions.map(out), library: library.map(out), quiz: quiz.map(out),
     open: open.map(c => ({ sid: c._id, exp: +c.exp, ...(me ? { code: c.code } : {}) })),
     ...(me ? { results: Object.entries(results).map(([qid, n]) => ({ qid, n })) } : {}),
   };
@@ -107,7 +114,6 @@ async function firstAdmin(db, code, pass) {
   if (m) { if (!(await meta.findOneAndUpdate({ _id: 'setup', key: m.key }, { $set: { key: used } }))) return null; }
   else { try { await meta.insertOne({ _id: 'setup', key: used }); } catch { return null; } }
   const next = { code, cat: 2, role: 'admin', must: true, pass: await hash(pass) };
-  await db.collection('users').deleteMany({ code, role: 'staff' });
   if (old) {
     await db.collection('users').updateOne({ _id: old._id }, { $set: next });
     await db.collection('tokens').deleteMany({ uid: old._id });
@@ -127,6 +133,7 @@ const OPEN = {
   async survey(db, b, ip) {
     const sid = docId(b.sid), dev = typeof b.dev === 'string' && /^[a-z0-9]{12,40}$/.test(b.dev) ? b.dev : bad();
     await limit(db, 'survey:' + ip, 200, 36e5);
+    if (!await db.collection('sessions').findOne({ _id: sid, status: 'completed' })) bad('survey_closed');
     await db.collection('surveys').replaceOne({ _id: sid.slice(0, 15) + '_' + sha(sid + dev).slice(0, 24) }, { sid, rating: int(b.rating, 1, 5), note: str(b.note, 2000) }, { upsert: true });
   },
   // إجابة اختبار بلا اسم: سجل واحد لكل جهاز في كل سؤال، والإجابة الجديدة تحل محل القديمة
@@ -143,9 +150,9 @@ const OPEN = {
     await limit(db, 'checkip:' + ip, 300, 6e5);
     await limit(db, 'check:' + name, 8, 6e5);
     const c = await db.collection('checkins').findOne({ _id: sid, exp: { $gt: new Date() } });
-    if (!c) throw new Fail(409, 'checkin_closed');
+    if (!c || !await db.collection('sessions').findOne({ _id: sid, status: 'published' })) throw new Fail(409, 'checkin_closed');
     if (c.code !== code) throw new Fail(403, 'wrong_code'); // قبل فحص الاسم، حتى لا تُكشف القائمة
-    const p = await db.collection('users').findOne({ code: name, role: 'staff' });
+    const p = await db.collection('staff').findOne({ code: name, role: 'staff' });
     if (!p) throw new Fail(404, 'not_listed');
     await mark(db, sid, p._id, true);
   },
@@ -186,24 +193,38 @@ const ADMIN = {
     if (!Object.hasOwn(CLEAN, b.col)) bad();
     if (!b.data || typeof b.data !== 'object') bad();
     const _id = docId(b.id), data = CLEAN[b.col](b.data);
+    if (b.col === 'program' && _id !== 'plan' && (!/^topic[0-5]$/.test(_id) || !data.title)) bad();
+    if (b.col === 'library' && !data.url && !data.body) bad();
+    if (b.col === 'sessions' && data.date) {
+      const date = new Date(data.date);
+      if (!Number.isFinite(+date) || date.toISOString().slice(0,10) !== data.date) bad();
+    }
     if (b.col === 'quiz') { // تغيّرت الخيارات أو الإجابة الصحيحة: النتائج القديمة لم تعد صالحة
       const old = await db.collection('quiz').findOne({ _id });
       if (old && (JSON.stringify(old.opts) !== JSON.stringify(data.opts) || old.correct !== data.correct)) await db.collection('answers').deleteMany({ qid: _id });
     }
     await db.collection(b.col).replaceOne({ _id }, data, { upsert: true });
+    if (b.col === 'sessions' && data.status !== 'published') await db.collection('checkins').deleteOne({ _id });
   },
   async del(db, me, b) {
     if (!Object.hasOwn(CLEAN, b.col) && b.col !== 'surveys') bad();
     await db.collection(b.col).deleteOne({ _id: docId(b.id) });
+    if (b.col === 'sessions') await Promise.all([
+      db.collection('checkins').deleteOne({ _id: b.id }),
+      db.collection('attendance').deleteMany({ sid: b.id }),
+      db.collection('surveys').deleteMany({ sid: b.id }),
+    ]);
     if (b.col === 'quiz') await db.collection('answers').deleteMany({ qid: b.id });
   },
   async att(db, me, b) {
     const pid = docId(b.pid);
-    if (b.on && !(await db.collection('users').findOne({ _id: pid, role: 'staff' }))) bad();
+    if (b.on && !await db.collection('sessions').findOne({ _id: docId(b.sid), status: { $ne: 'draft' } })) bad();
+    if (b.on && !(await db.collection('staff').findOne({ _id: pid, role: 'staff' }))) bad();
     await mark(db, docId(b.sid), pid, b.on === true);
   },
   async open(db, me, b) {
     const _id = docId(b.sid);
+    if (b.on && !await db.collection('sessions').findOne({ _id, status: 'published' })) bad();
     if (b.on) await db.collection('checkins').replaceOne({ _id }, { code: String(randomInt(1e5, 1e6)), exp: new Date(Date.now() + 72e5) }, { upsert: true });
     else await db.collection('checkins').deleteOne({ _id });
   },
@@ -212,18 +233,18 @@ const ADMIN = {
     const cat = int(b.cat, 0, 4), codes = [...new Set(b.codes.map(codeOf))];
     let added = 0;
     for (const code of codes) {
-      try { await db.collection('users').insertOne({ _id: newId(), code, cat, role: 'staff' }); added++; }
+      try { await db.collection('staff').insertOne({ _id: newId(), code, cat, role: 'staff' }); added++; }
       catch (e) { if (e.code !== 11000) throw e; }
     }
     return { added, skipped: codes.length - added };
   },
   async editPerson(db, me, b) {
-    try { await db.collection('users').updateOne({ _id: docId(b.id), role: 'staff' }, { $set: { code: codeOf(b.code), cat: int(b.cat, 0, 4) } }); }
+    try { await db.collection('staff').updateOne({ _id: docId(b.id), role: 'staff' }, { $set: { code: codeOf(b.code), cat: int(b.cat, 0, 4) } }); }
     catch (e) { if (e.code === 11000) throw new Fail(409, 'code_taken'); throw e; }
   },
   async delPerson(db, me, b) {
     const _id = docId(b.id);
-    await db.collection('users').deleteOne({ _id, role: 'staff' });
+    await db.collection('staff').deleteOne({ _id, role: 'staff' });
     await db.collection('attendance').deleteMany({ pid: _id });
   },
 };
