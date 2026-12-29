@@ -1,5 +1,10 @@
 {
   "name": "islamic-lessons",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test",
+    "audit:website": "node scripts/audit.mjs"
+  },
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
