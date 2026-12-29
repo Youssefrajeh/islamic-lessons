@@ -58,7 +58,15 @@ const CLEAN = {
     status: ['draft','published','completed'].includes(d.status) ? d.status : bad(),
     title: str(d.title, 200, true), date: /^(\d{4}-\d\d-\d\d)?$/.test(str(d.date, 10)) ? str(d.date, 10) : bad(), time: /^((?:[01]\d|2[0-3]):[0-5]\d)?$/.test(str(d.time, 5)) ? str(d.time, 5) : bad(), place: str(d.place, 200), speaker: str(d.speaker, 200), method: str(d.method, 200), notes: str(d.notes, 8000), axis: axis(d.axis), n: int(d.n ?? 99, 0, 9999) }),
   questions: d => ({ text: str(d.text, 2000, true), axis: axis(d.axis), answer: str(d.answer, 8000), by: str(d.by, 200), at: int(d.at ?? Date.now(), 0, 1e14) }),
-  library: d => { const url = str(d.url, 1000); if (url && !/^https:\/\//.test(url)) bad(); return { title: str(d.title, 300, true), type: int(d.type, 0, 3), url, body: str(d.body, 8000), axis: axis(d.axis) }; },
+  library: d => {
+    const url = str(d.url, 1000);
+    if (url) {
+      if (!/^https:\/\//.test(url) || !URL.canParse(url)) bad();
+      const link = new URL(url);
+      if (link.username || link.password) bad();
+    }
+    return { title: str(d.title, 300, true), type: int(d.type, 0, 3), axis: axis(d.axis), url, body: str(d.body, 8000) };
+  },
   quiz: d => { if (!Array.isArray(d.opts) || d.opts.length < 2 || d.opts.length > 4) bad(); const opts = d.opts.map(o => str(o, 500, true)); return { text: str(d.text, 1000, true), opts, correct: int(d.correct, 0, opts.length - 1), axis: axis(d.axis) }; },
 };
 
@@ -141,7 +149,7 @@ const OPEN = {
     const qid = docId(b.qid), dev = typeof b.dev === 'string' && /^[a-z0-9]{12,40}$/.test(b.dev) ? b.dev : bad();
     await limit(db, 'answer:' + ip, 600, 36e5);
     const q = await db.collection('quiz').findOne({ _id: qid });
-    if (!q) bad();
+    if (!q || (b.revision ?? '') !== (q.revision ?? '')) throw new Fail(409, 'quiz_changed');
     const pick = int(b.pick, 0, q.opts.length - 1);
     await db.collection('answers').replaceOne({ _id: qid.slice(0, 15) + '_' + sha(qid + dev).slice(0, 24) }, { qid, pick }, { upsert: true });
   },
@@ -201,7 +209,9 @@ const ADMIN = {
     }
     if (b.col === 'quiz') { // تغيّرت الخيارات أو الإجابة الصحيحة: النتائج القديمة لم تعد صالحة
       const old = await db.collection('quiz').findOne({ _id });
-      if (old && (JSON.stringify(old.opts) !== JSON.stringify(data.opts) || old.correct !== data.correct)) await db.collection('answers').deleteMany({ qid: _id });
+      const changed = old && (old.text !== data.text || JSON.stringify(old.opts) !== JSON.stringify(data.opts) || old.correct !== data.correct);
+      data.revision = changed || !old ? newId() : (old.revision ?? '');
+      if (changed) await db.collection('answers').deleteMany({ qid: _id });
     }
     await db.collection(b.col).replaceOne({ _id }, data, { upsert: true });
     if (b.col === 'sessions' && data.status !== 'published') await db.collection('checkins').deleteOne({ _id });
@@ -276,6 +286,7 @@ export default async function handler(req, res) {
     // التحديث التلقائي لا يمدد الجلسة، بل نشاط المستخدم فقط
     if (b.active === true) await db.collection('tokens').updateOne({ _id: sha(token) }, { $set: { exp: new Date(Date.now() + IDLE) } });
     if (me.must && !['state', 'ping', 'password', 'logout'].includes(b.action)) throw new Fail(403, 'must_change');
+    if (b.action === 'state' && me.must) return send(200, { me: { id: me._id, name: me.code, must: true } });
     if (b.action === 'state') return send(200, await state(db, me));
     const fn = Object.hasOwn(ACCOUNT, b.action) ? ACCOUNT[b.action] : Object.hasOwn(ADMIN, b.action) ? ADMIN[b.action] : null;
     if (!fn) throw new Fail(403, 'forbidden');
@@ -283,7 +294,7 @@ export default async function handler(req, res) {
   } catch (e) {
     if (e instanceof Fail) return send(e.status, { error: e.code });
     const why = dbReason(e);
-    if (why) { console.error(why, e?.name, e?.code); return send(503, { error: why }); }
+    if (why) { console.error(why, e?.name, e?.code); return send(503, { error: 'server' }); }
     console.error(e?.name, e?.code); // بلا رسالة الخطأ كاملة حتى لا يتسرب عنوان القاعدة
     return send(500, { error: 'server' });
   }

@@ -5,31 +5,61 @@
 <meta name="description" content="منصة لتنظيم الدروس الشرعية للعاملين في المشافي: اللقاءات والحضور والأسئلة والمكتبة والاختبارات.">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<meta name="theme-color" content="#0b3f7a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SY">
+<meta property="og:site_name" content="الخدمات الطبية العسكرية">
+<meta property="og:title" content="منصة الدروس الشرعية">
+<meta property="og:description" content="تابع مواعيد اللقاءات، وتصفّح المكتبة، واطرح أسئلتك وشارك في الاختبارات.">
+<meta property="og:url" content="https://islamic-lessons.vercel.app/">
+<meta property="og:image" content="https://islamic-lessons.vercel.app/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="منصة الدروس الشرعية للكوادر الطبية العسكرية">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="website.js"></script>
 <style>
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(fonts/plex-arabic-400.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500;font-display:swap;src:url(fonts/plex-arabic-500.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:700;font-display:swap;src:url(fonts/plex-arabic-700.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#071a2c);--ink:light-dark(#0c2238,#eaf4f7);--mute:light-dark(#4b6072,#a5bccb);--line:light-dark(#cfdde4,#23425a);--deep:light-dark(#0b3f7a,#0a2f5b);--tile:light-dark(#d6f0f0,#0d3344);--act:light-dark(#0b3f7a,#7fd6da);--onact:light-dark(#fff,#06202f);--pom:light-dark(#b3202e,#ff8c8f);--card:light-dark(#fff,#0c263d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.45;font-weight:700;margin:0;text-wrap:balance}h2{font-size:30px}h3{font-size:20px}p{margin:0}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px;scroll-padding-bottom:var(--nav-height,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.45;font-weight:700;margin:0;text-wrap:balance}h2{font-size:1.875rem}h3{font-size:1.25rem}p{margin:0}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
 button,input,select,textarea{font:inherit;color:inherit}
 button,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 16px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
 .pri{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:700}.lnk{border:0;background:none;color:var(--act);padding:6px 8px;font-weight:500}.del{color:var(--pom)}
 :focus-visible{outline:3px solid var(--pom);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.mute{color:var(--mute)}.small,small{font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.mute{color:var(--mute)}.small,small{font-size:0.9375rem}
 [hidden]{display:none!important}
 .list{list-style:none;margin:14px 0 0;padding:0}.list>li{border-top:1px solid var(--line);padding:12px 0}
 .empty{background:var(--tile);border-radius:12px;padding:24px;margin-top:16px}
+.skip{position:fixed;top:8px;inset-inline-start:8px;z-index:30;background:var(--card);color:var(--act);padding:10px 18px;transform:translateY(-160%)}
+.skip:focus{transform:none}
+#connection{background:var(--tile);color:var(--ink);padding:10px max(5vw,16px);border-bottom:2px solid var(--pom)}
+#activity{position:fixed;inset:0 0 auto;z-index:32;height:4px;overflow:hidden;pointer-events:none;background:var(--tile)}
+#activity::before{content:"";display:block;height:100%;background:#168888;animation:progress 1.25s ease-in-out infinite}
+@keyframes progress{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+button:disabled{cursor:default}
+button[aria-busy=true]{cursor:wait;opacity:.8}
+button,.btn{max-width:100%;overflow-wrap:anywhere}
+#view:focus{outline:none}
+nav a:focus-visible,.hero button:focus-visible{outline-offset:-4px}
+.hero button:focus-visible{outline-color:#ffda86}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
 #schedule{display:block;width:min(100%,34rem);margin:16px auto 0;color:var(--ink);background:var(--card)}
 .hero.blank,.hero.single{padding-bottom:clamp(24px,4vw,52px)}
-.hero,#view{overflow-wrap:anywhere}
+.hero,#view,#foot,dialog{overflow-wrap:anywhere}
 .a b,.a i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .a i{font-style:normal;-webkit-line-clamp:1}
-.hero{background:var(--deep);color:#fff;padding-bottom:0}.hero h1{font-size:clamp(32px,5vw,48px)}.hero p{max-width:60ch;color:#d5e8f4;margin-top:8px}
+.hero{background:var(--deep);color:#fff;padding-bottom:0}.hero h1{font-size:clamp(2rem,5vw,3rem)}.hero p{max-width:60ch;color:#d5e8f4;margin-top:8px}
 .top{display:flex;align-items:center;gap:clamp(12px,2.5vw,28px)}.top>div{flex:1}
 .top img{display:block;flex:none;width:clamp(144px,20vw,210px);max-width:100%;height:auto;filter:url(#header-logo)}
 #next{color:#fff;font-weight:500}
@@ -38,7 +68,7 @@ button,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);backg
 .a{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:236px;aspect-ratio:3/4;touch-action:manipulation;--in:#06294f;color:#fff}
 .a svg{position:absolute;inset:0;width:100%;height:100%}
 .a>span{position:absolute;inset:48% 25% 8%;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:center}
-.a b{font:700 16px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif}.a i{font-style:normal;font-size:14px;line-height:1.5;color:#cdeaf0}
+.a b{font:700 1rem/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif}.a i{font-style:normal;font-size:0.875rem;line-height:1.5;color:#cdeaf0}
 .a[aria-pressed=true]{--in:#fdfaf1;color:#0c2238}.a[aria-pressed=true] i{color:#2f4d63}
 .a:focus-visible{outline:4px solid #fff;outline-offset:-2px}
 .swipe{display:flex;justify-content:center;align-items:center;gap:14px;padding:6px 0 10px}.swipe button{width:44px;padding:0;border:0;background:none;color:#fff}.swipe button:disabled{opacity:.3}.swipe svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -49,12 +79,12 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .a{touch-action:manipulation}
 @media(max-width:760px){
 nav{position:fixed;inset:auto 0 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:0 4px env(safe-area-inset-bottom,0px);border:0;border-top:1px solid var(--line);background:var(--card)}
-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 8px;font-size:13px;line-height:1.4;border:0;border-top:3px solid transparent;color:var(--mute)}nav a[aria-current]{color:var(--act)}
-nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
-.hero{padding-top:20px}.hero h1{font-size:clamp(22px,4vw,28px)}#sub{display:none}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 8px;font-size:clamp(.75rem,3.5vw,.875rem);overflow-wrap:anywhere;text-align:center;line-height:1.4;border:0;border-top:3px solid transparent;color:var(--mute)}nav a[aria-current]{color:var(--act)}
+nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:var(--nav-height,calc(72px + env(safe-area-inset-bottom,0px)))}
+.hero{padding-top:20px}.hero h1{font-size:clamp(1.375rem,4vw,1.75rem)}#sub{display:none}
 .arc{scroll-snap-type:x mandatory;gap:0;margin:12px calc(-1*max(5vw,16px)) 0;padding:0}
 .slide{flex:0 0 100%;display:grid;place-items:center}
-.a{width:max(236px,min(78vw,290px,calc((100svh - 370px)*.75)));--in:#fdfaf1;color:#0c2238}.a i{color:#2f4d63;font-size:15px}.a b{font-size:clamp(16px,4.4vw,19px)}
+.a{width:min(94vw,max(236px,min(78vw,290px,calc((100svh - 370px)*.75))));--in:#fdfaf1;color:#0c2238}.a i{color:#2f4d63;font-size:0.9375rem}.a b{font-size:clamp(16px,4.4vw,19px)}
 }
 @media(max-width:540px){
 .top{flex-direction:column;text-align:center}
@@ -62,10 +92,14 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:c
 .top img{width:clamp(140px,38vw,164px)}
 .hero p{margin-inline:auto;line-height:1.5}
 }
-#who{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);font-size:14px}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who button{flex:none;border:0;background:none;color:var(--pom);font-weight:700;padding:6px 0}
-#note{background:var(--tile);padding:10px max(5vw,16px);font-size:14px}#note:empty{display:none}
+#who{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);font-size:0.875rem}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who button{flex:none;border:0;background:none;color:var(--pom);font-weight:700;padding:6px 0}
+#note{background:var(--tile);padding:10px max(5vw,16px);font-size:0.875rem}#note:empty{display:none}
 </style>
-<nav id="nav" aria-label="الأقسام"><a href="#admin" id="navadm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg>الإدارة</a><a href="#sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10M9 21v-8a3 3 0 0 1 6 0v8M2 21h20"/></svg>اللقاءات</a><a href="#people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20a6 6 0 0 1 12 0M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 12l2 2 4-4"/></svg>الحضور</a><a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>الأسئلة</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C10 4 6 4 3 5v13c3-1 7-1 9 2 2-3 6-3 9-2V5c-3-1-7-1-9 1"/></svg>المكتبة</a><a href="#quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6l1.500 1.500L7 4.500M3 12l1.500 1.500L7 10.500M3 18l1.500 1.500L7 16.500"/></svg>اختبار</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></svg>الخطة</a></nav>
+<a class="skip" href="#view">تخطَّ إلى المحتوى</a>
+<noscript>فعّل جافاسكربت في المتصفّح لاستخدام المنصة.</noscript>
+<div id="activity" aria-hidden="true" hidden></div>
+<div id="connection" role="status" hidden>انقطع الاتصال بالإنترنت. سنحدّث الصفحة عند عودة الاتصال. لن تُرسل النماذج تلقائيًا.</div>
+<nav id="nav" aria-label="الأقسام"><a href="#admin" id="navadm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg>الإدارة</a><a href="#sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10M9 21v-8a3 3 0 0 1 6 0v8M2 21h20"/></svg>اللقاءات</a><a href="#people" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20a6 6 0 0 1 12 0M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 12l2 2 4-4"/></svg>الحضور</a><a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>الأسئلة</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C10 4 6 4 3 5v13c3-1 7-1 9 2 2-3 6-3 9-2V5c-3-1-7-1-9 1"/></svg>المكتبة</a><a href="#quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6l1.500 1.500L7 4.500M3 12l1.500 1.500L7 10.500M3 18l1.500 1.500L7 16.500"/></svg>اختبار</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></svg>الخطة</a></nav>
 <div id="who" hidden><span></span><button type="button" data-act="logout">تسجيل الخروج</button></div>
 <div id="note" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -90,25 +124,25 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:c
 <path d="M138 141C138 133 146 132 150 126C154 132 162 133 162 141Z" fill="#c4963a"/><path d="M136 141H164L168 163L159 179H141L132 163Z" fill="url(#lamp)" stroke="#c4963a" stroke-width="1.800"/><path d="M143 141L141 179M157 141L159 179M132 163H168" stroke="#c4963a" stroke-width="1.300" fill="none"/><path d="M144 179H156L150 188Z" fill="#c4963a"/>
 <path d="M84 378H216" stroke="#e3bd69" stroke-width="1.500"/><path d="M158.0 378.0L155.7 380.3L155.7 383.7L152.3 383.7L150.0 386.0L147.7 383.7L144.3 383.7L144.3 380.3L142.0 378.0L144.3 375.7L144.3 372.3L147.7 372.3L150.0 370.0L152.3 372.3L155.7 372.3L155.7 375.7Z" fill="#1f8d99" stroke="#e3bd69" stroke-width="1.500"/>
 </symbol></defs></svg>
-<header class="band hero" id="hero"><div class="in"><div class="top"><img src="logo.png" width="530" height="366" alt="الخدمات الطبية العسكرية"><div><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p></div></div><select id="schedule" aria-label="اختيار اللقاء" hidden></select><div class="arc" id="arc"></div><div class="swipe"><button type="button" data-act="go" data-id="-1" aria-label="اللقاء السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="dots" aria-hidden="true"></span><button type="button" data-act="go" data-id="1" aria-label="اللقاء التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div></header>
+<header class="band hero blank" id="hero"><div class="in"><div class="top"><img src="logo.png" width="530" height="366" alt="الخدمات الطبية العسكرية"><div><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p></div></div><select id="schedule" aria-label="اختيار اللقاء" hidden></select><div class="arc" id="arc" hidden></div><div class="swipe" hidden><button type="button" data-act="go" data-id="-1" aria-label="اللقاء السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="dots" aria-hidden="true"></span><button type="button" data-act="go" data-id="1" aria-label="اللقاء التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div></header>
 <style>
-.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 32px}.kpi a{background:var(--tile);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}.kpi b{display:block;font:700 40px/1.15 "IBM Plex Sans Arabic",Tahoma,sans-serif}.kpi .hot{background:var(--deep);color:#fff}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 32px}.kpi a{background:var(--tile);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}.kpi b{display:block;font:700 2.5rem/1.15 "IBM Plex Sans Arabic",Tahoma,sans-serif}.kpi .hot{background:var(--deep);color:#fff}
 @media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);margin-top:20px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}.facts dt{font-size:15px;color:var(--mute)}.facts dd{margin:0;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}.facts dt{font-size:0.9375rem;color:var(--mute)}.facts dd{margin:0;font-weight:700}
 .chk{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line);cursor:pointer}.chk input{width:24px;height:24px;accent-color:#2a9aa5}.chk span{flex:1}
 .bar{height:12px;background:var(--tile);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#2a9aa5}
 .br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:6px 0}
-.big{font:700 44px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+.big{font:700 2.75rem/1 "IBM Plex Sans Arabic",Tahoma,sans-serif}
 .axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 36px;margin-top:20px}.axes div{border-top:3px solid #2a9aa5;padding-top:12px}
 .opt{display:flex;width:100%;justify-content:flex-start;text-align:start;margin-top:8px}.opt.ok{border:2px solid #2a9aa5;background:var(--tile)}.opt.no{border:2px solid var(--pom)}
 #foot{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;padding:0 16px 20px}
 #foot a{padding-block:10px}
 .policy{max-width:760px;margin-inline:auto}
-.policy h1{font-size:clamp(26px,4vw,36px)}
-.policy h2{font-size:24px;color:var(--act);margin-bottom:12px}
+.policy h1{font-size:clamp(1.625rem,4vw,2.25rem)}
+.policy h2{font-size:1.5rem;color:var(--act);margin-bottom:12px}
 .policy section{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
-.policy h3{margin:20px 0 4px;font-size:19px}
+.policy h3{margin:20px 0 4px;font-size:1.1875rem}
 .policy .summary{margin-top:16px;padding:14px 18px;background:var(--tile);border-inline-start:4px solid #2a9aa5}
 .policy li+li,.policy p+p{margin-top:8px}
 .steps li,.pl li{margin-bottom:6px}.pl{padding-inline-start:20px;margin:12px 0 0}
@@ -116,15 +150,16 @@ input,select,textarea{width:100%;min-height:44px;border:1px solid var(--mute);bo
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));padding:22px;max-height:88vh;overflow:auto}dialog{overscroll-behavior:contain}dialog::backdrop{background:#04162acc}
 dialog label{display:block;margin-top:12px;font-weight:500}dialog .row{margin-top:18px}
 @media(max-width:760px){
-h2{font-size:25px}.head>.row{width:100%}.head>.row>*{flex:1}
+h2{font-size:1.5625rem}.head>.row{width:100%}.head>.row>*{flex:1}
 .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.chk{min-height:60px}.chk input{width:30px;height:30px}
+input,select,textarea{max-width:100%;font-size:max(1rem,16px)}
 dialog{margin:auto 0 0;width:100%;max-width:100%;max-height:90dvh;border-radius:20px 20px 0 0;padding:20px 16px 0}
 dialog .row{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-top:8px}dialog .row button{flex:1;min-height:50px}
-#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}
+#toast{bottom:calc(var(--nav-height,72px) + 12px)!important}}
 .pw{display:block;position:relative}.pw input{padding-inline-end:84px}.pw button{position:absolute;inset-block:0;inset-inline-end:0;min-height:0;border:0;background:none;color:var(--act);font-weight:500;padding:0 14px}
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#0c2238;color:#fff;border-radius:10px;padding:8px 16px;display:none;gap:12px;align-items:center;z-index:20}#toast.on{display:flex}#toast button{background:none;border:0;color:#8fe3e6;font-weight:700}
 </style>
-<main class="band"><div class="in" id="view"></div></main>
+<main class="band"><div class="in" id="view" tabindex="-1"></div></main>
 <footer id="foot" hidden>
   <a href="#privacy" class="mute small">الخصوصية وشروط الاستخدام</a>
   <a href="#admin" class="mute small">دخول الإدارة</a>
@@ -142,11 +177,11 @@ dialog .row{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(
         <li><strong>التقييمات والاختبارات.</strong> نحتفظ بتقييمك وملاحظتك الاختيارية وإجاباتك لتحسين الدروس وقياس الفهم. ترى الإدارة التقييمات والملاحظات دون أسماء، وتظهر لها نتائج الاختبارات مجمّعة.</li>
       </ul>
       <h3>ما الذي يُحفظ على جهازك؟</h3>
-      <p>يحفظ المتصفّح آخر اسم أو رقم وظيفي أدخلته، وسجلّ حضورك على هذا الجهاز، وتقييماتك وإجاباتك. يرسل الموقع معرّفًا عشوائيًا خاصًا بالمتصفّح مع التقييمات وإجابات الاختبار لتحديث مشاركتك عند تعديلها.</p>
+      <p>يحفظ الموقع في المتصفّح تأكيد حضورك وتقييماتك وملاحظاتك وإجاباتك، دون حفظ اسمك أو رقمك الوظيفي ضمن تأكيد الحضور. يرسل الموقع معرّفًا عشوائيًا خاصًا بالمتصفّح مع التقييمات وإجابات الاختبار لتحديث مشاركتك عند تعديلها.</p>
       <p>عند استخدام جهاز مشترك، قد يرى المستخدم التالي بياناتك. يمكنك مسح بيانات الموقع من إعدادات المتصفّح لإزالة النسخة المحلية. تبقى السجلات المحفوظة على الخادم.</p>
       <h3>كيف تعمل الخدمات التقنية؟</h3>
-      <p>نستخدم عنوان الإنترنت <bdi>IP</bdi> للحد من الطلبات المتكررة. يُحفظ لهذا الغرض معرّف مشتق من العنوان لفترة مؤقتة. عند دخول الإدارة، يحفظ المتصفّح رمز الجلسة وتنتهي صلاحيتها بعد خمس دقائق من عدم النشاط.</p>
-      <p>تستضيف <bdi>Vercel</bdi> الموقع، وتُخزّن سجلات المنصة في <bdi>MongoDB Atlas</bdi>. عند تحميل الخطوط من <bdi>Google Fonts</bdi> يتصل متصفّحك بالخدمة، فيظهر لها عنوان الإنترنت. عند فتح رابط خارجي أو مشاركة دعوة عبر واتساب، تسري سياسة الخصوصية الخاصة بالخدمة التي تفتحها.</p>
+      <p>نستخدم عنوان الإنترنت <bdi>IP</bdi> للحد من الطلبات المتكررة. يُحفظ لهذا الغرض معرّف مشتق من العنوان لفترة مؤقتة. عند دخول الإدارة، يحفظ المتصفّح رمز الجلسة في علامة التبويب الحالية وتنتهي صلاحيتها بعد خمس دقائق من عدم النشاط.</p>
+      <p>تستضيف <bdi>Vercel</bdi> الموقع، وتُخزّن سجلات المنصة في <bdi>MongoDB Atlas</bdi>. عند فتح رابط خارجي أو مشاركة دعوة عبر واتساب، تسري سياسة الخصوصية الخاصة بالخدمة التي تفتحها.</p>
       <h3>مدة الاحتفاظ وطلبات التصحيح والحذف</h3>
       <p>لا يحدّد الموقع موعدًا تلقائيًا لحذف سجلات الحضور والأسئلة والتقييمات والإجابات. للاستفسار عن بياناتك أو طلب تصحيحها أو حذفها، تواصل مع منظّم اللقاء واذكر عنوان اللقاء وتاريخه. قد يصعب تحديد مشاركة أُرسلت دون اسم.</p>
     </section>
@@ -170,319 +205,4 @@ dialog .row{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(
 </template>
 <dialog id="dlg" aria-labelledby="dt"><form id="frm"><h2 id="dt"></h2><div id="flds"></div><p id="ferr" class="del" role="alert"></p><div class="row"><button class="pri">حفظ</button><button type="button" id="cancel">إلغاء</button></div></form></dialog>
 <div id="toast" role="status"><span></span><button type="button">تراجع</button></div>
-<script>
-{
-const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-// ===== المحتوى المأخوذ من ملف الخطة =====
-const defaultAxes=[['فقه التعامل مع المرضى','الرحمة، الستر، حفظ الخصوصية، أحكام زيارة المرضى'],['فقه الطوارئ الطبية','أحكام إنقاذ الحياة، التعامل مع الحالات الحرجة، الضرورات الشرعية'],['الأخلاق المهنية الإسلامية','الصدق، الأمانة، ضبط اللسان، تجنب الغيبة والنميمة'],['فقه العمل العسكري','الطاعة، الانضباط، المسؤولية، حفظ الأسرار'],['محاور إيمانية','الصبر، الاحتساب، التوكل، التعامل مع ضغوط العمل'],['محاور اجتماعية','التعاون، احترام الزملاء، إدارة الخلافات']];
-const CATS=['الأطباء العسكريون','الممرضون والفنيون الصحيون','الإداريون والأقسام المساندة','طلاب التدريب الطبي','المرضى العسكريون'];
-const PLAN=[['الأهداف العامة',['تعزيز المعرفة الشرعية الأساسية لدى العاملين','ترسيخ الأخلاق المهنية الإسلامية في بيئة العمل الطبي','رفع مستوى الوعي الديني بما يتناسب مع طبيعة العمل العسكري','تطوير مهارات التعامل الإنساني مع المرضى وفق الضوابط الشرعية']],['الفئة المستهدفة',['الأطباء العسكريون','الممرضون والفنيون الصحيون','الإداريون والعاملون في الأقسام المساندة','طلاب التدريب الطبي داخل المشفى','المرضى العسكريون']],['منهجية التنفيذ',['محاضرات أسبوعية لمدة 40 - 45 دقيقة داخل قاعة المشفى','جلسات نقاش قصيرة بعد المحاضرة لطرح الأسئلة','نشرات توعوية تُوزّع شهريًا حول موضوعات شرعية مرتبطة بالعمل الطبي','رسائل توجيهية عبر البريد الداخلي أو مجموعات التواصل الخاصة بالمشفى','ورش عمل تطبيقية حول الأخلاق المهنية والتعامل مع المرضى','مجموعات تربوية على واتساب وتلغرام تُنشر فيها الأمور الدعوية','منصة شرعية للعاملين في الشؤون الطبية: مقاطع دعوية إرشادية، وتسجيل الحضور لجميع الكوادر دون إنشاء حساب','ملتقيات دعوية: محاضرة، إنشاد هادف، فقرة سؤال وجواب، هدايا رمزية']],['الموارد المطلوبة',['محاضرون متخصصون في العلوم الشرعية','قاعة مجهزة داخل المشفى','مواد تعليمية: عروض مرئية، مناشير إلكترونية، كتيبات','دعم إداري من إدارة المشفى لتنسيق الحضور']],['التقييم والمتابعة',['استبيانات دورية لقياس مدى استفادة العاملين','متابعة سلوكيات العمل عبر ملاحظات الإدارة','اختبارات قصيرة لقياس الفهم الشرعي الأساسي','اجتماعات شهرية لتطوير الخطة وتحسين المحتوى']]];
-const RISK=[['ضعف الحضور','التنسيق مع الإدارة لتحديد أوقات مناسبة'],['ضغط العمل الطبي','اعتماد دروس قصيرة ومرنة'],['تنوع الخلفيات العلمية','تبسيط المحتوى الشرعي قدر الإمكان']];
-const TYPES=['مقطع','نشرة شهرية','كتيب','رسالة توجيهية'];
-// ===== التخزين: واجهة MongoDB إن كانت مضبوطة، وإلا فهذا المتصفح فقط =====
-const COLS=['program','sessions','people','attendance','surveys','questions','library','quiz'],D=Object.fromEntries(COLS.map(c=>[c,[]]));
-let ready=false,can=true,api=false,me=null,gate='',token='',writes=0,lastState='',lastPw='',sel='',pick={},find='',form=null,shown='',arcHtml='';
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const note=t=>$('#note').textContent=t;
-const ERR={survey_closed:'لم يُفتح تقييم هذا اللقاء بعد.',too_many:'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.',wrong_login:'اسم المستخدم أو كلمة المرور غير صحيحة.',not_listed:'هذا الاسم أو الرقم غير موجود في القائمة. تأكد من كتابته أو راجع المنظم.',weak_password:'كلمة المرور 8 أحرف على الأقل.',same_password:'اختر كلمة مرور مختلفة عن الحالية.',wrong_password:'كلمة المرور الحالية غير صحيحة.',checkin_closed:'تسجيل الحضور مغلق لهذا اللقاء.',wrong_code:'رمز الحضور غير صحيح.',code_taken:'هذا الاسم أو الرقم موجود سابقًا.',too_many_codes:'أضف من 1 إلى 300 اسم في المرة الواحدة.',forbidden:'لا تملك صلاحية هذا الإجراء.',must_change:'غيّر كلمة المرور المؤقتة أولًا.',server:'تعذّر الوصول إلى قاعدة البيانات. أعد المحاولة بعد قليل.',offline:'لا يوجد اتصال. تحقق من الإنترنت ثم أعد المحاولة.'};
-// ما فعله هذا الجهاز: لا حسابات للكوادر، فيُحفظ هنا حضوره وتقييماته
-let my={att:{},sv:{},quiz:{}};try{my={...my,...JSON.parse(localStorage.getItem('durus-live-my'))}}catch{}
-const keepMy=()=>{try{localStorage.setItem('durus-live-my',JSON.stringify(my))}catch{}};
-pick=my.quiz||{};
-if(!my.dev){my.dev=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');keepMy()}
-let bye='';const calm=()=>note(bye); // رسالة انتهاء الجلسة تبقى حتى الخطوة التالية
-const why=e=>/^(db_|not_configured|no_api)/.test(e?.code)?ERR.server:ERR[e?.code]||'لم تُقبل البيانات. راجعها ثم أعد المحاولة.';
-// ===== الخروج التلقائي بعد 5 دقائق بلا نشاط =====
-const IDLE=5*60e3;let last=Date.now(),sent=0,warned=false;
-const lastAct=()=>{let t=0;try{t=+localStorage.getItem('durus-last')||0}catch{}return Math.max(last,t)}; // يشمل التبويبات الأخرى
-const touch=e=>{const n=Date.now();if(token&&n-lastAct()>=IDLE)return idle();if(n-last>1000||warned){last=n;try{localStorage.setItem('durus-last',n)}catch{}}if(warned&&!$('#toast').contains(e.target)){warned=false;$('#toast').classList.remove('on')}};
-function idle(){
-  if(!api||!token)return;const left=IDLE-(Date.now()-lastAct());
-  if(left<=0){warned=false;$('#toast').classList.remove('on');call('logout').catch(()=>{});signOut(true)}
-  else if(left<=60e3&&!warned){warned=true;toast('سيتم تسجيل خروجك خلال دقيقة',()=>{},'البقاء',left)}
-  else if(left>60e3&&warned){warned=false;$('#toast').classList.remove('on')}
-}
-for(const e of['pointerdown','keydown','input','wheel','touchmove'])addEventListener(e,touch,{passive:true,capture:true});
-setInterval(idle,1000);
-async function call(action,o={}){
-  let x,j=null;const la=lastAct(),active=la>sent;if(active)sent=la;
-  try{x=await fetch('/api/app',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({...o,action,active})})}catch{throw{code:'offline'}}
-  try{j=await x.json()}catch{}
-  if(x.ok&&j)return j;
-  if(j?.error==='signed_out'){signOut(!!token)}
-  throw{code:j?.error||(x.status===404||x.status===405?'no_api':'server')};
-}
-const setToken=t=>{token=t;try{t?localStorage.setItem('durus-token',t):localStorage.removeItem('durus-token')}catch{}};
-function signOut(expired){
-  bye=expired?'انتهت الجلسة بعد 5 دقائق بلا نشاط. سجّل الدخول من جديد.':'';setToken('');me=null;can=false;lastPw='';lastState='';
-  for(const c of COLS)D[c]=[];sel='';D.open=[];D.results=[];if($('#dlg').open)$('#dlg').close();calm();draw();load().catch(()=>{});
-}
-function apply(st){
-  if(token&&!st.me)return signOut(true);
-  const k=JSON.stringify([st,today(),st.open?.filter(o=>o.exp>Date.now()).map(o=>o.sid)]);ready=true;gate='';if(k===lastState)return;lastState=k;
-  for(const c of COLS)D[c]=st[c]||[];D.open=st.open;D.results=st.results||[];me=st.me;can=!!me;draw();
-  if(me?.must&&!$('#dlg').open)open('password','',lastPw?{old:lastPw}:null);else if(!me?.must)lastPw='';
-}
-async function load(){const w=writes,st=await call('state');if(w===writes)apply(st);else return load()}
-let tick=0;const poll=()=>{idle();if(api&&token&&$('#dlg').open&&lastAct()>sent)call('ping').catch(()=>{});if(api&&!gate&&!document.hidden&&!$('#dlg').open&&(token||tick++%2===0))load().then(calm,e=>{if(e.code!=='signed_out')note(why(e))})};
-setInterval(poll,30000);document.addEventListener('visibilitychange',poll);
-// ينفّذ الإجراء على الخادم ثم يعيد تحميل البيانات
-async function act(a,o,quiet){writes++;try{const x=await call(a,o);writes++;await load().catch(()=>{});calm();return x}catch(e){writes++;if(e.code!=='signed_out'){note(why(e));if(quiet)draw()}return null}}
-async function save(c,id,o){
-  if(!ready)return note('ما زالت البيانات قيد التحميل، حاول بعد لحظات.'),false;
-  const {id:_,...body}=o||{};
-  if(api){
-    if(c==='attendance')return!!await act('att',{sid:id.slice(0,id.lastIndexOf('_')),pid:id.slice(id.lastIndexOf('_')+1),on:!!o},1);
-    if(c==='surveys'){if(!o)return!!await act('del',{col:'surveys',id});const ok=!!await act('survey',{sid:body.sid,rating:body.rating,note:body.note,dev:my.dev});if(ok){my.sv[body.sid]={rating:body.rating,note:body.note};keepMy()}return ok}
-    if(c==='people')return!!await act('editPerson',{id,code:body.name,cat:body.cat});
-    if(c==='questions'&&!can)return!!await act('ask',{text:body.text,axis:body.axis});
-    return!!await(o?act('save',{col:c,id,data:body}):act('del',{col:c,id}));
-  }
-  try{D[c]=D[c].filter(x=>x.id!==id);if(o)D[c].push({id,...body});localStorage.setItem('durus-live-'+c,JSON.stringify(D[c]));draw();return true}
-  catch{note('تعذّر الحفظ في هذا المتصفح.');return false}
-}
-async function remove(c,id){
-  if(!await save(c,id,null))return;
-  if(!api&&c==='sessions')for(const key of ['attendance','surveys']){
-    D[key]=D[key].filter(r=>r.sid!==id);localStorage.setItem('durus-live-'+key,JSON.stringify(D[key]));
-  }
-  draw();toast('تم الحذف')
-}
-let tt;function toast(t,undo,label='تراجع',ms=6000){const el=$('#toast');el.firstElementChild.textContent=t;el.lastElementChild.hidden=!undo;el.lastElementChild.textContent=label;el.lastElementChild.onclick=()=>{undo?.();el.classList.remove('on')};el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),ms)}
-async function boot(){
-  try{token=localStorage.getItem('durus-token')||''}catch{}
-  if(location.hash==='#privacy'){$('#hero').hidden=true;$('#view').innerHTML=V.privacy()}
-  note('جارٍ التحميل…');
-  try{api=true;await load();return calm()}
-  catch(e){
-    if(location.protocol!=='file:'&&(e.code!=='no_api'||!(location.hostname.endsWith('.github.io')||['localhost','127.0.0.1'].includes(location.hostname)))){gate='retry';note(why(e));return draw()}
-  }
-  api=false;gate='';ready=true;
-  for(const c of COLS)try{D[c]=JSON.parse(localStorage.getItem('durus-live-'+c))||[]}catch{}
-  note('البيانات محفوظة في هذا المتصفح فقط، ولا يراها الآخرون.');draw();
-}
-// ===== أدوات =====
-const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
-const loc=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const fmt=(s,w)=>s?new Intl.DateTimeFormat('ar-SY-u-nu-latn',{day:'numeric',month:'long',year:'numeric',...(w?{weekday:'long'}:{})}).format(loc(s)):'لم يُحدَّد التاريخ';
-const sess=()=>[...D.sessions].sort((a,b)=>(a.n??99)-(b.n??99)||a.title.localeCompare(b.title,'ar'));
-const upcoming=()=>sess().filter(s=>s.status==='published'&&s.date&&s.date>=today())
-  .sort((a,b)=>(a.date+(a.time||'24:00')).localeCompare(b.date+(b.time||'24:00')))[0];
-const heldSession=s=>s.status==='completed';
-const statusLabel=s=>s.status==='draft'?'مسودة':heldSession(s)?'منتهٍ':isOpen(s.id)?'تسجيل الحضور مفتوح':!s.date?'سيُعلَن الموعد قريبًا':s.date===today()?'اليوم':s.date<today()?'بانتظار تأكيد الانتهاء':'قادم';
-const att=(s,p)=>D.attendance.some(a=>a.id===s+'_'+p);
-const nAtt=s=>D.people.filter(p=>att(s,p.id)).length;
-const pct=(a,b)=>b?Math.round(a/b*100):0;
-const bar=(l,a,b)=>`<div class="br"><span>${E(l)}</span><div class="bar"><i style="width:${pct(a,b)}%"></i></div><span>${pct(a,b)}%</span></div>`;
-const B=(act,t,id='',cls='')=>can?`<button type="button" class="${cls}" data-act="${act}" data-id="${E(id)}">${t}</button>`:'';
-const BA=(...a)=>{const c=can;can=true;const x=B(...a);can=c;return x};
-const isOpen=id=>(D.open||[]).find(o=>o.sid===id&&o.exp>Date.now());
-const empty=(t,b='')=>`<div class="empty"><p>${t}</p>${b?`<div class="row" style="margin-top:12px">${b}</div>`:''}</div>`;
-const head=(t,b='')=>`<div class="row sp head"><h2>${t}</h2><div class="row">${b}</div></div>`;
-const program=id=>D.program.find(p=>p.id===id);
-const axes=()=>defaultAxes.map(([title,body],i)=>{
-  const topic=program('topic'+i);
-  return topic?[topic.title,topic.body]:[title,body];
-});
-const ax=i=>axes()[i]?.[0]||'عام';
-const topicList=()=>`<h2 style="margin-top:36px">محاور الدروس</h2><div class="axes">${axes().map(([title,body],i)=>`<div><h3>${E(title)}</h3><p>${E(body)}</p>${B('topic','تعديل المحور','topic'+i,'lnk')}</div>`).join('')}</div>`;
-
-const checkPanel=s=>{if(s.status!=='published')return '';const o=isOpen(s.id);return`<div class="empty" style="margin:0 0 20px">${o?`<p>رمز الحضور، اعرضه في القاعة:</p><p class="big" dir="ltr" style="letter-spacing:.12em;margin:10px 0">${E(o.code)}</p><p class="small mute">يُغلق تلقائيًا الساعة ${E(new Date(o.exp).toLocaleTimeString('ar-SY-u-nu-latn',{hour:'numeric',minute:'2-digit'}))}</p>${B('closecheck','إغلاق التسجيل',s.id)}`:`<p style="margin-bottom:12px">افتح التسجيل ليُدخل الحاضرون رمزًا من هواتفهم خلال ساعتين.</p>${B('opencheck','فتح تسجيل الحضور',s.id,'pri')}`}</div>`};
-const mine=s=>heldSession(s)&&!my.att[s.id]?empty('انتهى اللقاء وأُغلق تسجيل الحضور.'):`<section><h3>تسجيل الحضور</h3>${my.att[s.id]?`<div class="empty"><b>تم تسجيل حضورك في هذا اللقاء.</b><p class="mute small">${E(my.att[s.id])}</p></div>`:isOpen(s.id)?`<div class="empty"><p style="margin-bottom:12px">أدخل اسمك أو رقمك الوظيفي والرمز المعروض في القاعة.</p>${BA('checkin','تسجيل حضوري',s.id,'pri')}</div>`:empty('لم يُفتح تسجيل الحضور بعد. يفتحه المنظم عند بدء اللقاء.')}</section>`;
-const mySurvey=s=>{if(!heldSession(s))return empty('يتاح التقييم بعد انتهاء اللقاء.');const m=my.sv[s.id];return`<div class="row sp"><h3>مدى الاستفادة</h3>${BA('survey',m?'تعديل تقييمي':'تقييم اللقاء',s.id)}</div>${m?`<p style="margin:12px 0"><span class="big">${E(m.rating)}</span> من 5</p><p>شكرًا، وصل تقييمك إلى الإدارة.</p>${m.note?`<p class="mute">${E(m.note)}</p>`:''}`:empty('أخبرنا بمدى استفادتك. التقييم بلا اسم.')}`};
-const account=()=>api?`<section style="margin-top:44px;border-top:1px solid var(--line);padding-top:18px"><p>حسابك: <b>${E(me.name)}</b></p><div class="row" style="margin-top:10px">${B('password','تغيير كلمة المرور')}</div></section>`:'';
-const eye=(id,x)=>`<span class="pw">${x}<button type="button" data-act="eye" data-id="${id}" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button></span>`;
-const field=(id,l,t,a='')=>{const x=`<input id="${id}" name="${id.slice(2)}" type="${t}" required ${a}>`;return`<label for="${id}" style="display:block;margin-top:14px;font-weight:500">${l}</label>${t==='password'?eye(id,x):x}`};
-const GATE={retry:()=>`<div class="empty"><p style="margin-bottom:12px">تعذّر تحميل البيانات.</p><button type="button" class="pri" data-act="retry">إعادة المحاولة</button></div>`};
-// ===== الأقسام =====
-// نتائج الاختبار (للإدارة): عدد من اختار كل خيار، بلا أسماء
-const qres=q=>{const n=(D.results||[]).find(r=>r.qid===q.id)?.n||[0,0,0,0],t=n.reduce((a,b)=>a+b,0);return{n,t,ok:n[+q.correct]||0}};
-const quizTotals=()=>D.quiz.reduce((a,q)=>{const r=qres(q);a.t+=r.t;a.ok+=r.ok;return a},{t:0,ok:0});
-function quizResults(){
-  const T=quizTotals();
-  return head('نتائج الاختبار',B('quiz','إضافة سؤال','','pri'))+(D.quiz.length?`<p class="mute">تصل إجابات الحاضرين بلا أسماء. كل جهاز يُحسب مرة واحدة في كل سؤال.</p>
-  <div class="kpi"><a href="#quiz"><b>${D.quiz.length}</b>عدد الأسئلة</a><a href="#quiz"><b>${T.t}</b>عدد الإجابات</a><a href="#quiz"><b>${T.t?pct(T.ok,T.t)+'%':'-'}</b>نسبة الإجابات الصحيحة</a></div>
-  <ul class="list">${D.quiz.map(q=>{const r=qres(q);return`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3><p class="mute small" style="margin:4px 0 8px">${r.t?`أجاب ${r.t}، أصاب منهم ${pct(r.ok,r.t)}%`:'لم يُجب أحد بعد.'}</p>${(q.opts||[]).map((o,i)=>bar((i===+q.correct?'✓ ':'')+o,r.n[i]||0,r.t)).join('')}<div>${B('quiz','تعديل',q.id,'lnk')}${B('del','حذف','quiz/'+q.id,'lnk del')}</div></li>`}).join('')}</ul>`:empty('لا توجد أسئلة بعد. أضف أسئلة لكل محور، ثم تظهر هنا نتائج الحاضرين.',B('quiz','إضافة سؤال','','pri')))
-}
-const quizCard=()=>{const T=quizTotals(),hard=D.quiz.map(q=>({q,...qres(q)})).filter(x=>x.t).sort((a,b)=>a.ok/a.t-b.ok/b.t)[0];
-  return`<h3 style="margin-top:32px">نتائج الاختبار</h3>${T.t?`<p style="margin:8px 0">${T.t} إجابة، الصحيح منها <b>${pct(T.ok,T.t)}%</b></p>${hard?`<p class="mute small">أصعب سؤال: ${E(hard.q.text)} (${pct(hard.ok,hard.t)}% أصابوا)</p>`:''}`:'<p class="mute">لم يُجب أحد عن الاختبار بعد.</p>'}<a class="btn" href="#quiz" style="margin-top:10px">عرض النتائج</a>`};
-const invitation=s=>['السلام عليكم ورحمة الله وبركاته','ندعوكم إلى لقاء «'+s.title+'»',fmt(s.date,1),s.time&&'الساعة '+s.time,s.place&&'المكان: '+s.place,s.speaker&&'المحاضر: '+s.speaker,location.origin+location.pathname+'#sessions/'+s.id].filter(Boolean).join('\n');
-const filterBox=()=>'<input type="search" id="filter" aria-label="بحث" placeholder="ابحث بالعنوان أو الموضوع" style="margin-top:16px"><p id="noResults" hidden>لا توجد نتائج مطابقة.</p>';
-const V={
-privacy:()=>$('#policy').innerHTML,
-login:()=>`<form id="gate" style="max-width:420px;margin:auto"><h2>دخول الإدارة</h2><p class="mute">للمنظم فقط. لا تحتاج الكوادر إلى حساب.</p>${field('g-code','اسم المستخدم','text','autocomplete="username" autocapitalize="none"')}${field('g-password','كلمة المرور','password','autocomplete="current-password"')}<p id="gerr" class="del" role="alert" style="margin-top:10px"></p><button class="pri" style="width:100%;margin-top:14px;min-height:50px">دخول</button></form>`,
-admin(){
-  const S=sess(),held=S.filter(heldSession),P=D.people,Q=D.questions.filter(q=>!q.answer),sv=D.surveys,words=sv.filter(x=>x.note).slice(0,5),n=upcoming();
-  const rate=pct(held.reduce((t,s)=>t+nAtt(s.id),0),held.length*P.length),avg=sv.length?(sv.reduce((t,x)=>t+(+x.rating||0),0)/sv.length).toFixed(1):'-';
-  return head('لوحة الإدارة',B('person','إضافة كوادر','','pri')+B('addsess','إضافة لقاء'))+`<p class="mute">أهلًا ${E(me.name)}</p>
-  <div class="kpi"><a href="#people"><b>${P.length}</b>عدد الكوادر</a><a href="#people"><b>${held.length&&P.length?rate+'%':'-'}</b>متوسط الحضور</a><a href="#questions" class="${Q.length?'hot':''}"><b>${Q.length}</b>أسئلة بلا إجابة</a><a href="#sessions"><b>${avg}</b>متوسط التقييم من 5</a></div>
-  <div class="two" style="margin-top:0"><section><h3>اللقاء القادم</h3>${n?`<p style="margin:8px 0 16px"><b>${E(n.title)}</b><br><span class="mute">${E(fmt(n.date,1))}${n.time?'، '+E(n.time):''}، ${E(n.place)}</span></p>${checkPanel(n)}<div class="row">${B('edit','تعديل اللقاء',n.id)}<button type="button" data-act="invite" data-id="${E(n.id)}">نسخ دعوة</button></div>`:empty('لا يوجد لقاء مجدول.','<a class="btn" href="#sessions">إدارة اللقاءات</a>')}
-  <h3 style="margin-top:32px">الحضور في كل لقاء</h3>${held.length?held.map(s=>bar(s.title,nAtt(s.id),P.length)).join(''):'<p class="mute">تظهر النسب عند تحديد حالة اللقاء «منتهٍ».</p>'}</section>
-  <section><h3>أسئلة تنتظر الإجابة</h3>${Q.length?`<ul class="list">${Q.slice(0,5).map(q=>`<li>${E(q.text)}<div>${B('answer','كتابة الإجابة',q.id,'lnk')}</div></li>`).join('')}</ul>${Q.length>5?'<a class="btn" href="#questions">عرض كل الأسئلة</a>':''}`:'<p class="mute">لا أسئلة معلّقة.</p>'}
-  <h3 style="margin-top:32px">من آراء الحاضرين</h3>${words.length?`<ul class="list">${words.map(x=>`<li>${E(x.note)}<br><small class="mute">${E((S.find(s=>s.id===x.sid)||{}).title||'')}، ${E(x.rating)} من 5</small></li>`).join('')}</ul>`:'<p class="mute">لا ملاحظات بعد.</p>'}
-  ${quizCard()}
-  <h3 style="margin-top:32px">إدارة المحتوى</h3><div class="row" style="margin-top:10px">${B('lib','إضافة مادة للمكتبة')}${B('quiz','إضافة سؤال اختبار')}<button type="button" data-act="report">نسخ تقرير الحضور</button><a class="btn" href="#plan">خطة العمل</a></div></section></div>${account()}`},
-sessions(){
-  if(!D.sessions.length)return head('اللقاءات',B('addsess','إضافة لقاء','','pri'))+empty(can?'أضف لقاءً واحفظه كمسودة أو انشره للحاضرين.':'لم تُنشر لقاءات بعد. ستظهر هنا المواعيد وتفاصيل الحضور عند إعلانها.');
-  const s=sess().find(x=>x.id===sel)||sess()[0],sv=D.surveys.filter(x=>x.sid===s.id),avg=sv.length?(sv.reduce((t,x)=>t+(+x.rating||0),0)/sv.length).toFixed(1):'';
-  const share=s.status==='published'&&s.date&&s.date>=today();
-  return head(E(s.title),B('edit','تعديل اللقاء',s.id)+(share?`<button type="button" data-act="invite" data-id="${E(s.id)}">نسخ الدعوة</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(invitation(s))}" target="_blank" rel="noopener noreferrer">واتساب</a>`:''))+
-  `<p class="mute">${E(axes()[s.axis]?.[1])}</p>
-  <dl class="facts"><div><dt>التاريخ</dt><dd>${E(fmt(s.date,1))}</dd></div><div><dt>الساعة</dt><dd>${E(s.time||'لم تُحدَّد')}</dd></div><div><dt>المكان</dt><dd>${E(s.place||'لم يُحدَّد')}</dd></div><div><dt>المحاضر</dt><dd>${E(s.speaker||'لم يُحدَّد')}</dd></div><div><dt>أسلوب التقديم</dt><dd>${E(s.method||'لم يُحدَّد')}</dd></div></dl>
-  ${s.notes?`<p style="white-space:pre-wrap;max-width:70ch">${E(s.notes)}</p>`:''}
-  ${s.status==='draft'?empty('هذه مسودة لا تظهر للحاضرين. غيّر الحالة إلى منشور لإتاحة اللقاء.'):`<div class="two">${api&&!can?mine(s):`<section>${api?checkPanel(s):''}<div class="row sp"><h3>الحضور</h3><b>${nAtt(s.id)} من ${D.people.length}</b></div>${D.people.length>8?`<input id="find" type="search" aria-label="بحث في الأسماء" placeholder="ابحث عن اسم أو رقم" value="${E(find)}" style="margin:10px 0">`:''}${D.people.length?D.people.filter(p=>D.people.length<9||p.name.includes(find)).map(p=>`<label class="chk"><input type="checkbox" id="c-${E(s.id)}-${E(p.id)}" data-att="${E(p.id)}" data-sid="${E(s.id)}" ${att(s.id,p.id)?'checked':''} ${can?'':'disabled'}><span>${E(p.name)}<br><small class="mute">${E(CATS[p.cat])}</small></span></label>`).join(''):empty('أضف الكوادر أولًا، ثم سجّل حضورهم هنا بلمسة واحدة.',B('person','إضافة أسماء','','pri'))}</section>`}
-  <section>${api&&!can?mySurvey(s):`<div class="row sp"><h3>تقييم اللقاء</h3>${api||!heldSession(s)?'':B('survey','تقييم اللقاء',s.id)}</div>${sv.length?`<p style="margin:12px 0"><span class="big">${avg}</span> من 5 <span class="mute">(عدد التقييمات: ${sv.length})</span></p>${[5,4,3,2,1].map(r=>bar(r+' من 5',sv.filter(x=>+x.rating===r).length,sv.length)).join('')}<ul class="list">${sv.filter(x=>x.note).map(x=>`<li>${E(x.note)}${api?`<div>${B('del','حذف','surveys/'+x.id,'lnk del')}</div>`:''}</li>`).join('')}</ul>`:empty('لا توجد تقييمات لهذا اللقاء بعد.')}`}</section></div>`}
-  <div class="row" style="margin-top:28px">${B('addsess','إضافة لقاء')}${sess().some(x=>!x.date)&&sess()[0].date?B('weekly','توزيع التواريخ الناقصة أسبوعيًا'):''}${B('del','حذف هذا اللقاء','sessions/'+s.id,'del')}</div>
-  ${topicList()}`},
-people(){
-  const held=sess().filter(heldSession),L=D.people.filter(p=>p.name.includes(find)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
-  return head('الكوادر والحضور',B('person','إضافة أسماء','','pri')+(D.people.length?'<button type="button" data-act="report">نسخ تقرير الحضور</button>':''))+
-  (D.people.length?`<div class="two"><section><label for="find" class="small mute">بحث</label><input id="find" type="search" value="${E(find)}" placeholder="اسم أو رقم"><ul class="list">${L.map(p=>`<li class="row sp"><span><b>${E(p.name)}</b><br><small class="mute">${E(CATS[p.cat])}، حضر ${held.filter(s=>att(s.id,p.id)).length} من ${held.length}</small></span><span>${B('person','تعديل',p.id,'lnk')}${api?B('delperson','حذف',p.id,'lnk del'):B('del','حذف','people/'+p.id,'lnk del')}</span></li>`).join('')||'<li>لا نتائج.</li>'}</ul></section>
-  <section><h3>نسبة الحضور لكل لقاء</h3>${held.length?held.map(s=>bar(s.title,nAtt(s.id),D.people.length)).join(''):'<p class="mute">تظهر النسب عند تحديد حالة اللقاء «منتهٍ».</p>'}<h3 style="margin-top:28px">نسبة الحضور لكل فئة</h3>${CATS.map((c,i)=>{const g=D.people.filter(p=>+p.cat===i);return g.length&&held.length?bar(c,held.reduce((t,s)=>t+g.filter(p=>att(s.id,p.id)).length,0),g.length*held.length):`<p class="small mute">${c}: ${g.length?'مسجّل '+g.length:'لا أحد بعد'}</p>`}).join('')}</section></div>`:empty('لم يُسجَّل أحد بعد. يمكنك لصق قائمة كاملة، كل اسم أو رقم وظيفي في سطر.'))},
-questions(){
-  const L=[...D.questions].sort((a,b)=>!!a.answer-!!b.answer||(b.at||0)-(a.at||0));
-  return head('سؤال وجواب',BA('ask','طرح سؤال','','pri'))+'<p class="mute">يرجى عدم ذكر أسماء المرضى أو أي تفاصيل تكشف هويتهم. تُرسل الأسئلة بلا اسم، ويجيب عنها محاضر مختص في العلوم الشرعية.'+(api&&!can?' يظهر سؤالك وجوابه للجميع بعد الردّ عليه.':'')+'</p>'+(L.length?filterBox()+`<ul class="list">${L.map(q=>`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3>${q.answer?`<p style="white-space:pre-wrap;margin-top:6px">${E(q.answer)}</p>${q.by?`<small class="mute">أجاب: ${E(q.by)}</small>`:''}`:'<p class="del">بانتظار الإجابة</p>'}<div>${B('answer',q.answer?'تعديل الإجابة':'كتابة الإجابة',q.id,'lnk')}${B('del','حذف','questions/'+q.id,'lnk del')}</div></li>`).join('')}</ul>`:empty('لا توجد أسئلة منشورة بعد. يمكنك طرح سؤالك الآن.'))},
-library(){
-  return head('المكتبة',B('lib','إضافة مادة','','pri'))+'<p class="mute">مقاطع دعوية، نشرات شهرية، كتيبات، ورسائل جاهزة للنشر في مجموعات واتساب وتلغرام.</p>'+(D.library.length?filterBox()+TYPES.map((t,i)=>{const L=D.library.filter(x=>+x.type===i);return L.length?`<h3 style="margin-top:28px">${t}</h3><ul class="list">${L.map(x=>`<li><b>${E(x.title)}</b> <small class="mute">${E(ax(x.axis))}</small>${x.body?`<p style="white-space:pre-wrap">${E(x.body)}</p>`:''}<div class="row">${/^https:\/\//.test(x.url)?`<a class="btn" href="${E(x.url)}" target="_blank" rel="noopener">فتح الرابط</a>`:''}<button type="button" data-act="share" data-id="${E(x.id)}">نسخ للنشر</button>${B('lib','تعديل',x.id,'lnk')}${B('del','حذف','library/'+x.id,'lnk del')}</div></li>`).join('')}</ul>`:''}).join(''):empty(can?'أضف أول مادة للمكتبة.':'ستُتاح المواد التعليمية هنا فور نشرها.'))},
-quiz(){
-  if(api&&can)return quizResults();
-  const done=D.quiz.filter(q=>q.id in pick),ok=done.filter(q=>pick[q.id]===+q.correct).length;
-  return head('اختبارات قصيرة',B('quiz','إضافة سؤال','','pri'))+(D.quiz.length?`${done.length?`<div class="empty" style="margin:16px 0"><p>نتيجتك</p><p class="big" style="margin:6px 0">${ok} من ${done.length}</p><p class="mute small">${done.length<D.quiz.length?`أجبت عن ${done.length} من ${D.quiz.length} أسئلة. `:'أجبت عن كل الأسئلة. '}تُحفظ نتيجتك على هذا الجهاز، وتصل إجاباتك إلى المنظم بلا اسم.</p><button type="button" class="lnk" data-act="reset">إعادة الاختبار</button></div>`:'<p>اختر إجابة لتعرف النتيجة مباشرة. تصل إجاباتك إلى المنظم بلا اسم.</p>'}<ul class="list">${D.quiz.map(q=>`<li><small class="mute">${E(ax(q.axis))}</small><h3>${E(q.text)}</h3>${(q.opts||[]).map((o,i)=>{const p=pick[q.id],a=p!=null;return`<button type="button" class="opt ${a&&i===+q.correct?'ok':a&&p===i?'no':''}" data-act="pick" data-id="${E(q.id)}" data-i="${i}" ${a?'disabled':''}>${E(o)}${a&&i===+q.correct?' (الإجابة الصحيحة)':a&&p===i?' (إجابتك)':''}</button>`}).join('')}<div>${B('quiz','تعديل',q.id,'lnk')}${B('del','حذف','quiz/'+q.id,'lnk del')}</div></li>`).join('')}</ul>`:empty('ستظهر الاختبارات هنا بعد نشرها.'))},
-plan(){
-  const custom=program('plan');
-  return head('خطة العمل',B('program','تعديل الخطة','plan','pri'))+
-    (custom?`<p style="white-space:pre-wrap;max-width:70ch">${E(custom.body)}</p>`:`<p style="max-width:70ch;margin-top:10px">${planIntro}</p><div class="axes">${PLAN.map(p=>`<div><h3>${p[0]}</h3><ul class="pl">${p[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}<div><h3>المخاطر وطرق معالجتها</h3>${RISK.map(r=>`<p style="margin-top:12px"><b class="del">${r[0]}</b><br>${r[1]}</p>`).join('')}</div></div><p style="max-width:70ch;margin-top:32px">${planEnd}</p>`)+topicList()}};
-const view=()=>{let h=location.hash.slice(1);if(h.startsWith('sessions/'))h='sessions';if(h==='login')h='admin';if(!Object.hasOwn(V,h))h='';if(!api)return V[h]&&!['admin','login'].includes(h)?h:'sessions';if(h==='admin'||!h)return can?'admin':h?'login':'sessions';return V[h]&&(can||h!=='people')?h:'sessions'};
-function draw(){
-  const v=view(),f=document.activeElement?.id,pos=f==='find'?$('#find').selectionStart:0;
-  $('#nav').hidden=!!gate;$('#who').hidden=!(api&&me&&!gate);$('#who span').textContent=me?me.name+' (الإدارة)':'';$('nav a[href="#people"]').hidden=api&&!can;
-  $('#foot a[href="#admin"]').hidden=!api||can||!!gate||v==='login';
-  $('#foot a[href="#privacy"]').hidden=v==='privacy';
-  $('#foot').hidden=!$('#foot a:not([hidden])');
-  $('#navadm').hidden=!(api&&can);$('#nav').classList.toggle('adm',api&&can);if(gate){$('#hero').hidden=true;$('#view').innerHTML=v==='privacy'?V.privacy():GATE[gate]();return}
-  const S=sess(),u=upcoming();
-  if(!sel&&location.hash.startsWith('#sessions/'))sel=location.hash.slice(10);
-  if(!S.some(s=>s.id===sel))sel=(S.find(s=>isOpen(s.id))||u||S[0])?.id||'';
-  $('#arc').hidden=!S.length;$('.swipe').hidden=S.length<2;
-  $('#hero').classList.toggle('blank',!S.length);
-  $('#hero').classList.toggle('single',S.length===1);
-  const schedule=$('#schedule');
-  schedule.hidden=S.length<2;
-  schedule.innerHTML=S.map(s=>`<option value="${E(s.id)}">${E(statusLabel(s))} · ${E(s.title)}</option>`).join('');
-  schedule.value=sel;
-  $('#hero').hidden=v!=='sessions';
-  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  const selected=S.find(s=>s.id===sel);
-  $('#next').textContent=selected?[statusLabel(selected),selected.title,selected.date&&fmt(selected.date,1),selected.time,selected.place].filter(Boolean).join(' · '):'';
-  const A=$('#arc'),html=S.map(s=>`<div class="slide"><button type="button" class="a" id="a-${E(s.id)}" data-act="sel" data-id="${E(s.id)}"><svg aria-hidden="true"><use href="#door"/></svg><span><b>${E(s.title)}</b><i>${E(s.method)}</i><i>${E(fmt(s.date))}</i></span></button></div>`).join('');
-  if(html!==arcHtml){A.innerHTML=arcHtml=html;shown=''}
-  A.querySelectorAll('.a').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===sel));
-  const at=S.findIndex(s=>s.id===sel);$('#dots').innerHTML=S.length>10?(at+1)+' / '+S.length:S.map((_,i)=>`<i class="${i===at?'on':''}"></i>`).join('');
-  document.querySelectorAll('[data-act=go]').forEach(b=>b.disabled=!S[at+ +b.dataset.id]);
-  if(v!=='sessions')shown='';
-  if(shown!==sel&&v==='sessions'){shown=sel;const e=A.querySelector('[aria-pressed=true]');if(e){const x=e.getBoundingClientRect(),y=A.getBoundingClientRect();A.scrollBy({left:x.left+x.width/2-y.left-y.width/2,behavior:'instant'})}}
-  if(!(v==='login'&&$('#gate'))&&!(v==='privacy'&&$('#view .policy')))$('#view').innerHTML=V[v]();
-  if(f&&!$('#dlg').open){const e=document.getElementById(f);e?.focus({preventScroll:true});if(f==='find')e?.setSelectionRange(pos,pos)}
-}
-// ===== النماذج =====
-const axO=()=>[['-1','عام'],...axes().map((a,i)=>[i,a[0]])];
-const planIntro='تأتي هذه الخطة بهدف تعزيز الوعي الشرعي والأخلاقي لدى العاملين في الشؤون الطبية، بما ينعكس إيجابًا على أدائهم المهني، ويعزز روح الانضباط، الرحمة، واحترام القيم الإسلامية في التعامل مع المرضى والزملاء.',planEnd='تهدف هذه الخطة إلى بناء بيئة عمل صحية تجمع بين المهنية الطبية والقيم الشرعية، بما يعزز جودة الخدمة المقدمة للمرضى ويرفع مستوى الانسجام داخل المشفى العسكري.';
-const defaultPlan=()=>[planIntro,...[...PLAN,['المخاطر وطرق معالجتها',RISK.map(r=>r.join(' — '))]].map(([title,lines])=>[title,...lines.map(line=>'• '+line)].join('\n')),planEnd].join('\n\n');
-const F={
-topic:{t:'تعديل المحور',c:'program',f:[['title','اسم المحور','req'],['body','وصف المحور','reqarea']],get:id=>program(id)||{id,title:defaultAxes[+id.slice(5)][0],body:defaultAxes[+id.slice(5)][1]}},
-program:{t:'تعديل خطة العمل',c:'program',f:[['body','نص الخطة','reqarea']],get:id=>program(id)||{id,body:defaultPlan()}},
-
-edit:{t:'تعديل اللقاء',c:'sessions',f:[['title','الموضوع','req'],['status','حالة اللقاء',[['draft','مسودة'],['published','منشور'],['completed','منتهٍ (يفتح التقييم ويُحتسب في تقارير الحضور)']]],['n','ترتيب العرض','number'],['date','التاريخ','date'],['time','الساعة','time'],['place','المكان'],['speaker','المحاضر'],['method','طريقة التنفيذ'],['axis','المحور',axO],['notes','ملاحظات أو عناصر الدرس','area']],get:id=>sess().find(s=>s.id===id)},
-addsess:{t:'إضافة لقاء',c:'sessions',f:null,get:()=>({place:'قاعة المشفى',axis:-1,n:Math.max(0,...sess().map(s=>s.n||0))+1})},
-person:{t:'الكوادر',c:'people',f:[['name','الاسم أو الرقم الوظيفي (كل واحد في سطر)','reqarea'],['cat','الفئة',CATS.map((c,i)=>[i,c])]]},
-survey:{t:'تقييم اللقاء',c:'surveys',f:[['rating','ما مدى استفادتك من اللقاء؟',[[5,'5 - كبيرة جدًا'],[4,'4 - كبيرة'],[3,'3 - متوسطة'],[2,'2 - قليلة'],[1,'1 - لم أستفد']]],['note','ملاحظة أو اقتراح (اختياري)','area']],get:id=>({sid:id,_new:1,...(api?my.sv[id]:{})})},
-ask:{t:'طرح سؤال',c:'questions',f:[['text','السؤال (سيُنشر بعد الإجابة، فتجنّب الأسماء والمعلومات الحسّاسة)','reqarea'],['axis','المحور',axO]],get:()=>({at:Date.now()})},
-answer:{t:'الإجابة',c:'questions',f:[['answer','نص الإجابة','reqarea'],['by','اسم المجيب']]},
-lib:{t:'مادة في المكتبة',c:'library',f:[['title','العنوان','req'],['type','النوع',TYPES.map((t,i)=>[i,t])],['url','الرابط (يبدأ بـ https://)','url'],['body','النص','area'],['axis','المحور',axO]]},
-quiz:{t:'سؤال اختبار',c:'quiz',f:[['text','السؤال','req'],['o0','الخيار الأول','req'],['o1','الخيار الثاني','req'],['o2','الخيار الثالث (اختياري)'],['o3','الخيار الرابع (اختياري)'],['correct','الإجابة الصحيحة',[[0,'الخيار الأول'],[1,'الخيار الثاني'],[2,'الخيار الثالث'],[3,'الخيار الرابع']]],['axis','المحور',axO]]}};
-F.addsess.f=F.edit.f;
-Object.assign(F,{
-checkin:{t:'تسجيل حضوري',f:[['name','اسمك أو رقمك الوظيفي','req'],['code','الرمز المعروض في القاعة','req']],get:()=>({name:my.name||''}),send:async(v,id)=>{const x=await act('checkin',{sid:id,name:v.name,code:v.code});if(x){my.name=v.name;my.att[id]=v.name;keepMy();draw()}return x}},
-password:{t:'تغيير كلمة المرور',f:[['old','كلمة المرور الحالية','reqpass'],['password','كلمة المرور الجديدة (8 أحرف على الأقل)','reqpass']],send:v=>act('password',v)},
-delperson:{t:'حذف هذا الشخص؟',f:[],msg:'يُحذف اسمه وسجل حضوره نهائيًا، ولا يمكن التراجع.',send:(v,id)=>act('delPerson',{id})}});
-function open(k,id,vals){
-  const d=F[k];let rec=d.get?d.get(id):d.send?{}:D[d.c].find(x=>x.id===id);rec={...rec};const fs=d.f;$('#frm .pri').hidden=false;$('#frm .pri').textContent=d.msg?'تأكيد':'حفظ';$('#cancel').textContent='إلغاء';
-  if(k==='quiz'&&rec.opts)rec.opts.forEach((o,i)=>rec['o'+i]=o);
-  const fresh=!rec.id;form={k,id,rec};const v={...rec,...vals};
-  $('#dt').textContent=d.t;$('#ferr').textContent='';
-  $('#flds').innerHTML=(d.msg?`<p>${d.msg}</p>`:'')+fs.map(([n,l,t])=>{if(t===axO)t=axO();const x=E(v[n]??''),a=`id="f-${n}" name="${n}"`;return`<label for="f-${n}">${l}</label>`+(Array.isArray(t)?`<select ${a}>${t.map(o=>`<option value="${o[0]}" ${String(v[n])===String(o[0])?'selected':''}>${E(o[1])}</option>`).join('')}</select>`:/area/.test(t)&&!(k==='person'&&!fresh)?`<textarea ${a} ${/req/.test(t)?'required':''}>${x}</textarea>`:(i=>/pass/.test(t)?eye('f-'+n,i):i)(`<input ${a} type="${/date|time|url|number/.test(t)?t:/pass/.test(t)?'password':'text'}" ${/req/.test(t)?'required':''} value="${x}">`))}).join('');
-  if(k==='program')$('#f-body').rows=14;
-  $('#dlg').open||$('#dlg').showModal();
-}
-// قفل تمرير الصفحة ما دام النموذج مفتوحًا (يعمل على iPhone أيضًا)
-let lockY=0;const lockOb=new MutationObserver(()=>{const o=$('#dlg').open,st=document.body.style;if(o===(st.position==='fixed'))return;
-  if(o){lockY=scrollY;Object.assign(st,{position:'fixed',top:-lockY+'px',insetInline:'0',width:'100%'})}else{Object.assign(st,{position:'',top:'',insetInline:'',width:''});scrollTo(0,lockY)}});
-lockOb.observe($('#dlg'),{attributes:true,attributeFilter:['open']});
-$('#cancel').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>{form=null;$('#flds').innerHTML='';if(api&&me?.must)setTimeout(()=>me?.must&&!$('#dlg').open&&open('password','',lastPw?{old:lastPw}:null),0)});
-$('#frm').onsubmit=async e=>{e.preventDefault();if(!form)return;
-  const{k,rec,id:fid}=form,c=F[k].c,v=Object.fromEntries(new FormData(e.target)),er=t=>$('#ferr').textContent=t,btn=e.target.querySelector('.pri');
-  for(const n of['axis','cat','type','rating','correct','n'])if(n in v)v[n]=+v[n];
-  for(const n in v)if(typeof v[n]==='string'&&k!=='password')v[n]=v[n].trim();
-  if(F[k].f.some(f=>/req/.test(f[2])&&!v[f[0]]))return er('املأ الحقول المطلوبة.');
-  if(F[k].send){btn.disabled=true;const x=await F[k].send(v,fid);btn.disabled=false;if(!x)return er($('#note').textContent);$('#dlg').close();return toast(k==='checkin'?'تم تسجيل حضورك':'تم')}
-  if(c==='sessions'&&(!Number.isInteger(v.n)||v.n<0||v.n>9999))return er('أدخل ترتيبًا صحيحًا من 0 إلى 9999.');
-  if(api&&k==='person'&&!rec.id){const codes=v.name.split('\n').map(x=>x.trim()).filter(Boolean);if(codes.length>300)return er(ERR.too_many_codes);btn.disabled=true;const x=await act('addPeople',{codes,cat:v.cat});btn.disabled=false;if(!x)return er($('#note').textContent);$('#dlg').close();return toast('أُضيف '+x.added+(x.skipped?'، وكان '+x.skipped+' موجودًا سابقًا':''))}
-  if(v.url&&!/^https:\/\//.test(v.url))return er('يجب أن يبدأ الرابط بـ https://');
-  if(k==='lib'&&!v.url&&!v.body)return er('أدخل نص المادة أو رابطها.');
-  if(k==='quiz'){const o=[v.o0,v.o1,v.o2,v.o3];if(o[3]&&!o[2])return er('املأ الخيار الثالث قبل الرابع.');if(!o[v.correct])return er('الإجابة الصحيحة تشير إلى خيار فارغ.');v.opts=o.filter(Boolean);for(let i=0;i<4;i++){delete v['o'+i];delete rec['o'+i]}}
-  delete rec._new;btn.disabled=true;let ok=true;
-  if(k==='person'&&!rec.id){const seen=new Set(D.people.map(p=>p.name));for(const n of v.name.split('\n').map(s=>s.trim()).filter(Boolean))if(!seen.has(n)){seen.add(n);ok=await save(c,uid(),{name:n,cat:v.cat});if(!ok)break}}
-  else{const id=rec.id||uid();ok=await save(c,id,{...rec,...v});if(ok&&k==='addsess')sel=id}
-  btn.disabled=false;if(ok){$('#dlg').close();draw();toast(api&&k==='ask'&&!can?'وصل سؤالك، ويظهر بعد الإجابة عنه':'تم الحفظ')}else er($('#note').textContent);
-};
-async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch{toast('تعذّر النسخ من هذا المتصفح')}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const{act:a0,id}=b.dataset;
-  if(Object.hasOwn(F,a0))return open(a0,id);
-  if(a0==='eye'){const i=document.getElementById(id),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'إخفاء':'إظهار';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'إخفاء كلمة المرور':'إظهار كلمة المرور');return}
-  if(a0==='retry')return boot();
-  if(a0==='logout'){await call('logout').catch(()=>{});return signOut()}
-  if(a0==='opencheck'||a0==='closecheck'){b.disabled=true;await act('open',{sid:id,on:a0==='opencheck'});b.disabled=false;return}
-  if(a0==='go'){const S=sess(),n=S[S.findIndex(s=>s.id===sel)+ +id];if(n){sel=n.id;draw()}return}
-  if(a0==='sel'){sel=id;draw()}
-  if(a0==='pick'){
-    const answer=+b.dataset.i;
-    if(api&&!can){
-      b.closest('li').querySelectorAll('button').forEach(x=>x.disabled=true);
-      try{await call('answer',{qid:id,pick:answer,dev:my.dev})}
-      catch(e){draw();return toast(why(e))}
-    }
-    pick[id]=answer;my.quiz=pick;keepMy();draw()
-  }
-  if(a0==='reset'){pick={};my.quiz=pick;keepMy();draw()}
-  if(a0==='del'){const[c,i]=id.split('/');if(confirm(c==='sessions'?'حذف اللقاء وسجل الحضور والتقييمات المرتبطة به نهائيًا؟':'تأكيد الحذف النهائي؟'))await remove(c,i)}
-  if(a0==='weekly'){b.disabled=true;let last=null;for(const s of sess()){if(s.date){last=s.date;continue}const d=loc(last);d.setDate(d.getDate()+7);last=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');if(!await save('sessions',s.id,{...s,date:last}))break}}
-  if(a0==='invite')copy(invitation(sess().find(x=>x.id===id)));
-  if(a0==='share'){const x=D.library.find(x=>x.id===id);copy([x.title,x.body,x.url].filter(Boolean).join('\n\n'))}
-  if(a0==='report')copy('تقرير الحضور\n'+sess().filter(heldSession).map(s=>`\n${s.title} (${fmt(s.date)}): ${nAtt(s.id)} من ${D.people.length}\n`+D.people.filter(p=>att(s.id,p.id)).map(p=>'- '+p.name).join('\n')).join('\n'));
-});
-$('#schedule').onchange=e=>{sel=e.target.value;draw()};
-document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.att)return;const{att:pid,sid}=t.dataset,on=t.checked;t.disabled=true;if(!await save('attendance',sid+'_'+pid,on?{sid,pid,at:Date.now()}:null))draw();else t.disabled=false});
-document.addEventListener('input',e=>{
-  if(e.target.id==='filter'){
-    const q=e.target.value.trim().toLocaleLowerCase();
-    let count=0;
-    for(const list of document.querySelectorAll('#view .list')){
-      for(const item of list.children)item.hidden=!item.textContent.toLocaleLowerCase().includes(q);
-      const n=list.querySelectorAll('li:not([hidden])').length;count+=n;
-      if(list.previousElementSibling?.tagName==='H3')list.previousElementSibling.hidden=!n;
-    }
-    $('#noResults').hidden=!!count;
-  }
-  if(e.target.id==='find'){find=e.target.value;draw()}});
-document.addEventListener('submit',async e=>{if(e.target.id!=='gate')return;e.preventDefault();
-  const v=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('.pri');btn.disabled=true;$('#gerr').textContent='';
-  try{const x=await call('login',v);last=Date.now();try{localStorage.setItem('durus-last',last)}catch{}setToken(x.token);bye='';calm();lastPw=v.password;sel='';await load();scrollTo(0,0)}catch(x){const g=$('#gerr');if(g)g.textContent=why(x);btn.disabled=false}});
-// على الهاتف: السحب إلى باب آخر يعرض تفاصيل لقائه
-let st;$('#arc').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{
-  const A=$('#arc');if($('#hero').hidden||!matchMedia('(max-width:760px)').matches)return;
-  const y=A.getBoundingClientRect(),m=y.left+y.width/2,b=[...A.querySelectorAll('.a')].find(b=>{const x=b.parentElement.getBoundingClientRect();return x.left<=m&&x.right>m});
-  if(b&&b.dataset.id!==sel){sel=shown=b.dataset.id;draw()}},140)},{passive:true});
-addEventListener('hashchange',()=>{find='';if(location.hash.startsWith('#sessions'))sel='';if(bye&&!location.hash.startsWith('#admin')){bye='';calm()}draw();scrollTo(0,0)});
-boot();
-}
-</script></body></html>
+</body></html>

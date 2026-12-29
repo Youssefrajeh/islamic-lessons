@@ -49,7 +49,18 @@ test('pilot isolation, session visibility, feedback and cleanup', async t => {
   assert.deepEqual((await state()).sessions, []);
   await save('draft');
   assert.deepEqual((await state()).sessions, []);
+  rows.users[0].must = true;
+  const restricted = await request({ action: 'state' }, true);
+  assert.equal(restricted.me.must, true);
+  assert.deepEqual(Object.keys(restricted), ['me']);
+  rows.users[0].must = false;
   assert.equal((await request({ action: 'state' }, true)).sessions.length, 1);
+  const material = url => ({ action: 'save', col: 'library', id: 'reading',
+    data: { title: 'قراءة', type: 0, axis: 2, url } });
+  await request(material('https://'), true, 400);
+  await request(material('https://user@example.org/'), true, 400);
+  await request(material('https://example.org/'), true);
+  assert.equal((await state()).library[0].axis, 2);
   await save('published');
   assert.equal((await state()).sessions[0].id, 'lesson');
   await request(survey, false, 400);
