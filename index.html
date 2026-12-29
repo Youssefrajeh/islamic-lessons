@@ -3,6 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>منصة الدروس الشرعية</title>
 <meta name="description" content="منصة لتنظيم الدروس الشرعية للعاملين في المشافي: اللقاءات والحضور والأسئلة والمكتبة والاختبارات.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#071a2c);--ink:light-dark(#0c2238,#eaf4f7);--mute:light-dark(#4b6072,#a5bccb);--line:light-dark(#cfdde4,#23425a);--deep:light-dark(#0b3f7a,#0a2f5b);--tile:light-dark(#d6f0f0,#0d3344);--act:light-dark(#0b3f7a,#7fd6da);--onact:light-dark(#fff,#06202f);--pom:light-dark(#b3202e,#ff8c8f);--card:light-dark(#fff,#0c263d)}
@@ -23,6 +25,7 @@ button,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);backg
 </style></head><body>
 <style>
 .hero{background:var(--deep);color:#fff;padding-bottom:0}.hero h1{font-size:clamp(32px,5vw,48px)}.hero p{max-width:60ch;color:#d5e8f4;margin-top:8px}
+.top{display:flex;align-items:center;gap:clamp(12px,2.5vw,28px)}.top>div{flex:1}.top img{flex:none;width:clamp(170px,17vw,210px);height:auto;background:#fff;border-radius:12px;padding:10px}
 #next{color:#fff;font-weight:500}
 .arc{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-top:24px;padding:4px}.arc::-webkit-scrollbar{display:none}
 .slide{flex:none;scroll-snap-align:center}
@@ -46,7 +49,7 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:c
 .arc{scroll-snap-type:x mandatory;gap:0;margin:12px calc(-1*max(5vw,16px)) 0;padding:0}
 .slide{flex:0 0 100%;display:grid;place-items:center;scroll-snap-stop:always}
 .a{width:max(236px,min(86vw,350px,calc((100svh - 318px)*.75)));--in:#fdfaf1;color:#0c2238}.a i{color:#2f4d63;font-size:15px}.a b{font-size:clamp(17px,5.4vw,21px)}
-.hero h1{font-size:25px}
+.hero h1{font-size:22px}.top img{width:116px;padding:6px;border-radius:10px}
 }
 #who{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);font-size:14px}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who button{flex:none;border:0;background:none;color:var(--pom);font-weight:700;padding:6px 0}
 #note{background:var(--tile);padding:10px max(5vw,16px);font-size:14px}#note:empty{display:none}
@@ -68,7 +71,7 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:c
 <path d="M138 141C138 133 146 132 150 126C154 132 162 133 162 141Z" fill="#c4963a"/><path d="M136 141H164L168 163L159 179H141L132 163Z" fill="url(#lamp)" stroke="#c4963a" stroke-width="1.800"/><path d="M143 141L141 179M157 141L159 179M132 163H168" stroke="#c4963a" stroke-width="1.300" fill="none"/><path d="M144 179H156L150 188Z" fill="#c4963a"/>
 <path d="M84 378H216" stroke="#e3bd69" stroke-width="1.500"/><path d="M158.0 378.0L155.7 380.3L155.7 383.7L152.3 383.7L150.0 386.0L147.7 383.7L144.3 383.7L144.3 380.3L142.0 378.0L144.3 375.7L144.3 372.3L147.7 372.3L150.0 370.0L152.3 372.3L155.7 372.3L155.7 375.7Z" fill="#1f8d99" stroke="#e3bd69" stroke-width="1.500"/>
 </symbol></defs></svg>
-<header class="band hero" id="hero"><div class="in"><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p><div class="arc" id="arc"></div><div class="swipe"><button type="button" data-act="go" data-id="-1" aria-label="اللقاء السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="dots" aria-hidden="true"></span><button type="button" data-act="go" data-id="1" aria-label="اللقاء التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div></header>
+<header class="band hero" id="hero"><div class="in"><div class="top"><img src="logo.png" width="530" height="366" alt="الخدمات الطبية العسكرية"><div><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p></div></div><div class="arc" id="arc"></div><div class="swipe"><button type="button" data-act="go" data-id="-1" aria-label="اللقاء السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="dots" aria-hidden="true"></span><button type="button" data-act="go" data-id="1" aria-label="اللقاء التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div></header>
 <style>
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 32px}.kpi a{background:var(--tile);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}.kpi b{display:block;font:700 40px/1.15 "IBM Plex Sans Arabic",Tahoma,sans-serif}.kpi .hot{background:var(--deep);color:#fff}
 @media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
