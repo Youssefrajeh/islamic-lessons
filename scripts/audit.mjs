@@ -203,6 +203,9 @@ async function main(){
   await form(admin,'program',{body:'خطة مخصصة'});
   await go(mobile,'plan');
   assert.match(await mobile.locator('#view').innerText(),/خطة مخصصة/);
+  assert.equal(await mobile.locator('#view h3',{hasText:'أحكام التداوي والمداواة'}).count(),1);
+  await go(mobile,'sessions');
+  assert.equal(await mobile.getByText('محاور الدروس').count(),0);
   await go(mobile,'privacy');
   assert.equal(await mobile.locator('.policy section').count(),3);
   console.log('PASS question moderation, library sharing, search, editing topics, plan and privacy');
