@@ -462,10 +462,10 @@ document.addEventListener('submit',e=>{
   });
 });
 // على الهاتف: السحب إلى باب آخر يعرض تفاصيل لقائه
-let st;$('#arc').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{
+let swipeFrame=0;$('#arc').addEventListener('scroll',()=>{swipeFrame||=requestAnimationFrame(()=>{swipeFrame=0;
   const A=$('#arc');if($('#hero').hidden||!matchMedia('(max-width:760px)').matches)return;
   const y=A.getBoundingClientRect(),m=y.left+y.width/2,b=[...A.querySelectorAll('.a')].find(b=>{const x=b.parentElement.getBoundingClientRect();return x.left<=m&&x.right>m});
-  if(b&&b.dataset.id!==sel){sel=shown=b.dataset.id;draw()}},140)},{passive:true});
+  if(b&&b.dataset.id!==sel){sel=shown=b.dataset.id;draw()}})},{passive:true});
 addEventListener('hashchange',async()=>{
   find='';
   if(location.hash.startsWith('#sessions'))sel='';
