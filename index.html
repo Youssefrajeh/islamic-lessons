@@ -65,7 +65,7 @@ nav a:focus-visible,.hero button:focus-visible{outline-offset:-4px}
 .a i{font-style:normal;-webkit-line-clamp:1}
 .hero{background:var(--deep);color:#fff;padding-bottom:0}.hero h1{font-size:clamp(2rem,5vw,3rem)}.hero p{max-width:60ch;color:#d5e8f4;margin-top:8px}
 .top{display:flex;align-items:center;gap:clamp(12px,2.5vw,28px)}.top>div{flex:1}
-.top img{display:block;flex:none;width:clamp(144px,20vw,210px);max-width:100%;height:auto;filter:url(#header-logo)}
+.top img{display:block;flex:none;width:clamp(144px,20vw,210px);max-width:100%;height:auto;border-radius:50%}
 #next{color:#fff;font-weight:500}
 .arc{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-top:24px;padding:4px}.arc::-webkit-scrollbar{display:none}
 .slide{flex:none;scroll-snap-align:center}
@@ -107,14 +107,6 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:v
 <div id="who" hidden><span></span><button type="button" data-act="logout">تسجيل الخروج</button></div>
 <div id="note" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<!-- Remove the white paper behind the stars and emblem. Invert the lettering into a white mask. -->
-<filter id="header-logo" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feColorMatrix in="SourceGraphic" y="0" height="68%" result="mark"
-    values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -.85 -.85 0 1.68 0"/>
-  <feColorMatrix in="SourceGraphic" y="68%" height="32%" result="letters"
-    values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 -1.05 0 1.04 0"/>
-  <feMerge><feMergeNode in="mark"/><feMergeNode in="letters"/></feMerge>
-</filter>
 <pattern id="girih" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#0d5c86"/><g fill="none" stroke="#7fd6da" stroke-width="1.1"><path d="M31.0 18.0L27.2 21.8L27.2 27.2L21.8 27.2L18.0 31.0L14.2 27.2L8.8 27.2L8.8 21.8L5.0 18.0L8.8 14.2L8.8 8.8L14.2 8.8L18.0 5.0L21.8 8.8L27.2 8.8L27.2 14.2Z" fill="#0b3f7a"/><path d="M18 0V5M18 31V36M0 18H5M31 18H36M0 0L8.800 8.800M36 0L27.200 8.800M0 36L8.800 27.200M36 36L27.200 27.200"/><path d="M7.0 0.0L4.9 2.0L4.9 4.9L2.0 4.9L0.0 7.0L-2.0 4.9L-4.9 4.9L-4.9 2.0L-7.0 0.0L-4.9 -2.0L-4.9 -4.9L-2.0 -4.9L-0.0 -7.0L2.0 -4.9L4.9 -4.9L4.9 -2.0ZM43.0 0.0L40.9 2.0L40.9 4.9L38.0 4.9L36.0 7.0L34.0 4.9L31.1 4.9L31.1 2.0L29.0 0.0L31.1 -2.0L31.1 -4.9L34.0 -4.9L36.0 -7.0L38.0 -4.9L40.9 -4.9L40.9 -2.0ZM7.0 36.0L4.9 38.0L4.9 40.9L2.0 40.9L0.0 43.0L-2.0 40.9L-4.9 40.9L-4.9 38.0L-7.0 36.0L-4.9 34.0L-4.9 31.1L-2.0 31.1L-0.0 29.0L2.0 31.1L4.9 31.1L4.9 34.0ZM43.0 36.0L40.9 38.0L40.9 40.9L38.0 40.9L36.0 43.0L34.0 40.9L31.1 40.9L31.1 38.0L29.0 36.0L31.1 34.0L31.1 31.1L34.0 31.1L36.0 29.0L38.0 31.1L40.9 31.1L40.9 34.0Z" fill="#1f8d99"/></g><path d="M23.5 18.0L21.9 19.6L21.9 21.9L19.6 21.9L18.0 23.5L16.4 21.9L14.1 21.9L14.1 19.6L12.5 18.0L14.1 16.4L14.1 14.1L16.4 14.1L18.0 12.5L19.6 14.1L21.9 14.1L21.9 16.4Z" fill="#e3bd69"/></pattern>
 <pattern id="band" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#eaf5f3"/><path d="M18.0 10.0L15.7 12.3L15.7 15.7L12.3 15.7L10.0 18.0L7.7 15.7L4.3 15.7L4.3 12.3L2.0 10.0L4.3 7.7L4.3 4.3L7.7 4.3L10.0 2.0L12.3 4.3L15.7 4.3L15.7 7.7Z" fill="#1f8d99"/><path d="M13.6 10.0L12.5 11.1L12.5 12.5L11.1 12.5L10.0 13.6L8.9 12.5L7.5 12.5L7.5 11.1L6.4 10.0L7.5 8.9L7.5 7.5L8.9 7.5L10.0 6.4L11.1 7.5L12.5 7.5L12.5 8.9Z" fill="#eaf5f3"/></pattern>
 <linearGradient id="lamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#f0c05a"/></linearGradient>
@@ -128,7 +120,7 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:v
 <path d="M138 141C138 133 146 132 150 126C154 132 162 133 162 141Z" fill="#c4963a"/><path d="M136 141H164L168 163L159 179H141L132 163Z" fill="url(#lamp)" stroke="#c4963a" stroke-width="1.800"/><path d="M143 141L141 179M157 141L159 179M132 163H168" stroke="#c4963a" stroke-width="1.300" fill="none"/><path d="M144 179H156L150 188Z" fill="#c4963a"/>
 <path d="M84 378H216" stroke="#e3bd69" stroke-width="1.500"/><path d="M158.0 378.0L155.7 380.3L155.7 383.7L152.3 383.7L150.0 386.0L147.7 383.7L144.3 383.7L144.3 380.3L142.0 378.0L144.3 375.7L144.3 372.3L147.7 372.3L150.0 370.0L152.3 372.3L155.7 372.3L155.7 375.7Z" fill="#1f8d99" stroke="#e3bd69" stroke-width="1.500"/>
 </symbol></defs></svg>
-<header class="band hero blank" id="hero"><div class="in"><div class="top"><img src="logo.png" width="530" height="366" alt="الخدمات الطبية العسكرية"><div><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p></div></div><select id="schedule" aria-label="اختيار اللقاء" hidden></select><div class="arc" id="arc" hidden></div><div class="swipe" hidden><button type="button" data-act="go" data-id="-1" aria-label="اللقاء السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="dots" aria-hidden="true"></span><button type="button" data-act="go" data-id="1" aria-label="اللقاء التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div></header>
+<header class="band hero blank" id="hero"><div class="in"><div class="top"><img src="logo.png" width="480" height="480" alt="التوجيه المعنوي"><div><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p></div></div><select id="schedule" aria-label="اختيار اللقاء" hidden></select><div class="arc" id="arc" hidden></div><div class="swipe" hidden><button type="button" data-act="go" data-id="-1" aria-label="اللقاء السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="dots" aria-hidden="true"></span><button type="button" data-act="go" data-id="1" aria-label="اللقاء التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div></header>
 <style>
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 32px}.kpi a{background:var(--tile);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}.kpi b{display:block;font:700 2.5rem/1.15 "IBM Plex Sans Arabic",Tahoma,sans-serif}.kpi .hot{background:var(--deep);color:#fff}
 @media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}

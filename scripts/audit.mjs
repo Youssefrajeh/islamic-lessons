@@ -131,7 +131,7 @@ async function main(){
   await admin.fill('#find','staff3');
   assert.equal(await admin.locator('.list li').count(),1);
   await go(admin,'sessions');
-  await form(admin,'addsess',{title:'لقاء أول',date:'2099-01-21',time:'11:15',method:'محاضرة',axis:'0'});
+  await form(admin,'addsess',{title:'لقاء أول',date:'2099-01-21',time:'11:15',method:'محاضرة',axis:'6'});
   await go(mobile,'sessions');
   assert.equal(await mobile.locator('.slide').count(),0);
   await form(admin,'edit',{status:'published'});
@@ -194,7 +194,7 @@ async function main(){
   await go(second,'questions');
   assert.match(await second.locator('.list').innerText(),/الإجابة/);
   await go(admin,'library');
-  await form(admin,'lib',{title:'مادة',body:'محتوى',url:'https://example.org/',axis:'2'});
+  await form(admin,'lib',{title:'مادة',body:'محتوى',url:'https://example.org/',axis:'8'});
   await go(mobile,'library');await action(mobile,'share');
   assert.match(await mobile.evaluate(()=>navigator.clipboard.readText()),/محتوى/);
   await mobile.fill('#filter','غير موجود');assert.ok(await mobile.isVisible('#noResults'));

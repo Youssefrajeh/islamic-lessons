@@ -61,6 +61,14 @@ test('pilot isolation, session visibility, feedback and cleanup', async t => {
   await request(material('https://user@example.org/'), true, 400);
   await request(material('https://example.org/'), true);
   assert.equal((await state()).library[0].axis, 2);
+  const topic = (id, data) => ({ action: 'save', col: 'program', id, data });
+  await request(topic('topic17', { title: 'محور', body: '' }), true);
+  await request(topic('topic18', { title: 'محور', body: '' }), true, 400);
+  await request(topic('plan', { body: '' }), true, 400);
+  const lesson = axis => ({ action: 'save', col: 'sessions', id: 'lesson',
+    data: { title: 'لقاء', axis, status: 'draft' } });
+  await request(lesson(17), true);
+  await request(lesson(18), true, 400);
   await save('published');
   assert.equal((await state()).sessions[0].id, 'lesson');
   await request(survey, false, 400);

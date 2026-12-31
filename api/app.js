@@ -51,9 +51,9 @@ const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : bad(
 const docId = v => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : bad());
 const codeOf = v => str(v, 60, true).normalize('NFKC').toLowerCase();
 const password = v => (typeof v === 'string' && v.length >= 8 && v.length <= 200 ? v : bad('weak_password'));
-const axis = v => int(v, -1, 5);
+const axis = v => int(v, -1, 17);
 const CLEAN = {
-  program: d => ({ title: str(d.title, 200), body: str(d.body, 16000, true) }),
+  program: d => ({ title: str(d.title, 200), body: str(d.body, 16000) }),
   sessions: d => ({
     status: ['draft','published','completed'].includes(d.status) ? d.status : bad(),
     title: str(d.title, 200, true), date: /^(\d{4}-\d\d-\d\d)?$/.test(str(d.date, 10)) ? str(d.date, 10) : bad(), time: /^((?:[01]\d|2[0-3]):[0-5]\d)?$/.test(str(d.time, 5)) ? str(d.time, 5) : bad(), place: str(d.place, 200), speaker: str(d.speaker, 200), method: str(d.method, 200), notes: str(d.notes, 8000), axis: axis(d.axis), n: int(d.n ?? 99, 0, 9999) }),
@@ -201,7 +201,7 @@ const ADMIN = {
     if (!Object.hasOwn(CLEAN, b.col)) bad();
     if (!b.data || typeof b.data !== 'object') bad();
     const _id = docId(b.id), data = CLEAN[b.col](b.data);
-    if (b.col === 'program' && _id !== 'plan' && (!/^topic[0-5]$/.test(_id) || !data.title)) bad();
+    if (b.col === 'program' && (_id === 'plan' ? !data.body : !/^topic(\d|1[0-7])$/.test(_id) || !data.title)) bad();
     if (b.col === 'library' && !data.url && !data.body) bad();
     if (b.col === 'sessions' && data.date) {
       const date = new Date(data.date);
