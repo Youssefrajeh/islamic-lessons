@@ -59,13 +59,12 @@ nav a:focus-visible,.hero button:focus-visible{outline-offset:-4px}
 </style></head><body>
 <style>
 #schedule{display:block;width:min(100%,34rem);margin:16px auto 0;color:var(--ink);background:var(--card)}
-.hero.blank,.hero.single{padding-bottom:clamp(24px,4vw,52px)}
 .hero,#view,#foot,dialog{overflow-wrap:anywhere}
 .a b,.a i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .a i{font-style:normal;-webkit-line-clamp:1}
-.hero{background:var(--deep);color:#fff;padding-bottom:0}.hero h1{font-size:clamp(2rem,5vw,3rem)}.hero p{max-width:60ch;color:#d5e8f4;margin-top:8px}
-.top{display:flex;align-items:center;gap:clamp(12px,2.5vw,28px)}.top>div{flex:1}
-.top img{display:block;flex:none;width:clamp(144px,20vw,210px);max-width:100%;height:auto;border-radius:50%}
+.hero{background:var(--deep);color:#fff}.hero h1{font-size:clamp(2rem,5vw,3rem)}.hero p{max-width:60ch;color:#d5e8f4;margin-top:8px}
+.intro{text-align:center;margin-top:20px}.intro h1{margin-top:12px}.hero .intro p{margin-inline:auto}
+.logo{display:block;width:clamp(96px,12vw,132px);height:auto;margin:0 auto;border-radius:50%}
 #next{color:#fff;font-weight:500}
 .arc{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-top:24px;padding:4px}.arc::-webkit-scrollbar{display:none}
 .slide{flex:none;scroll-snap-align:center}
@@ -89,12 +88,6 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:v
 .arc{scroll-snap-type:x mandatory;gap:0;margin:12px calc(-1*max(5vw,16px)) 0;padding:0}
 .slide{flex:0 0 100%;display:grid;place-items:center}
 .a{width:min(94vw,max(236px,min(78vw,290px,calc((100svh - 370px)*.75))));--in:#fdfaf1;color:#0c2238}.a i{color:#2f4d63;font-size:0.9375rem}.a b{font-size:clamp(16px,4.4vw,19px)}
-}
-@media(max-width:540px){
-.top{flex-direction:column;text-align:center}
-.top>div{flex:auto;width:100%}
-.top img{width:clamp(140px,38vw,164px)}
-.hero p{margin-inline:auto;line-height:1.5}
 }
 #who{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);font-size:0.875rem}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who button{flex:none;border:0;background:none;color:var(--pom);font-weight:700;padding:6px 0}
 #note{background:var(--tile);padding:10px max(5vw,16px);font-size:0.875rem}#note:empty{display:none}
@@ -120,7 +113,7 @@ nav svg{display:block}nav.adm a[href='#plan']{display:none}body{padding-bottom:v
 <path d="M138 141C138 133 146 132 150 126C154 132 162 133 162 141Z" fill="#c4963a"/><path d="M136 141H164L168 163L159 179H141L132 163Z" fill="url(#lamp)" stroke="#c4963a" stroke-width="1.800"/><path d="M143 141L141 179M157 141L159 179M132 163H168" stroke="#c4963a" stroke-width="1.300" fill="none"/><path d="M144 179H156L150 188Z" fill="#c4963a"/>
 <path d="M84 378H216" stroke="#e3bd69" stroke-width="1.500"/><path d="M158.0 378.0L155.7 380.3L155.7 383.7L152.3 383.7L150.0 386.0L147.7 383.7L144.3 383.7L144.3 380.3L142.0 378.0L144.3 375.7L144.3 372.3L147.7 372.3L150.0 370.0L152.3 372.3L155.7 372.3L155.7 375.7Z" fill="#1f8d99" stroke="#e3bd69" stroke-width="1.500"/>
 </symbol></defs></svg>
-<header class="band hero blank" id="hero"><div class="in"><div class="top"><img src="logo.png" width="480" height="480" alt="التوجيه المعنوي"><div><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p><p id="next"></p></div></div><select id="schedule" aria-label="اختيار اللقاء" hidden></select><div class="arc" id="arc" hidden></div><div class="swipe" hidden><button type="button" data-act="go" data-id="-1" aria-label="اللقاء السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="dots" aria-hidden="true"></span><button type="button" data-act="go" data-id="1" aria-label="اللقاء التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div></header>
+<header class="band hero blank" id="hero"><div class="in"><img class="logo" src="logo.png" width="480" height="480" alt="التوجيه المعنوي"><div class="arc" id="arc" hidden></div><div class="swipe" hidden><button type="button" data-act="go" data-id="-1" aria-label="اللقاء السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="dots" aria-hidden="true"></span><button type="button" data-act="go" data-id="1" aria-label="اللقاء التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><select id="schedule" aria-label="اختيار اللقاء" hidden></select><div class="intro"><p id="next"></p><h1>دروس شرعية للعاملين في المشافي العسكرية</h1><p id="sub">محاضرات أسبوعية من 40 إلى 45 دقيقة تجمع بين المهنية الطبية والقيم الشرعية.</p></div></div></header>
 <style>
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 32px}.kpi a{background:var(--tile);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}.kpi b{display:block;font:700 2.5rem/1.15 "IBM Plex Sans Arabic",Tahoma,sans-serif}.kpi .hot{background:var(--deep);color:#fff}
 @media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
