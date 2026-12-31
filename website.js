@@ -185,7 +185,11 @@ async function initialize(){
 const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
 const loc=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=(s,w)=>s?new Intl.DateTimeFormat('ar-SY-u-nu-latn',{day:'numeric',month:'long',year:'numeric',...(w?{weekday:'long'}:{})}).format(loc(s)):'لم يُحدَّد التاريخ';
-const sess=()=>[...D.sessions].sort((a,b)=>(a.n??99)-(b.n??99)||a.title.localeCompare(b.title,'ar'));
+// لكل محور بلا لقاء باب ظاهر للجميع. يصبح لقاءً محفوظًا بالمعرّف نفسه عند إضافة معلوماته.
+const topicDoors=()=>axes().map((a,axis)=>({id:'topic-lesson-'+axis,soon:true,status:'soon',title:a[0],date:'',time:'',place:'',speaker:'',method:'',notes:'',axis,n:100+axis}))
+  .filter(t=>t.axis>=OLD_AXES&&!D.sessions.some(s=>s.axis===t.axis||s.id===t.id));
+const sess=()=>[...D.sessions,...topicDoors()].sort((a,b)=>(a.n??99)-(b.n??99)||a.title.localeCompare(b.title,'ar'));
+const saved=()=>sess().filter(s=>!s.soon);
 const upcoming=()=>sess().filter(s=>s.status==='published'&&s.date&&s.date>=today())
   .sort((a,b)=>(a.date+(a.time||'24:00')).localeCompare(b.date+(b.time||'24:00')))[0];
 const heldSession=s=>s.status==='completed';
@@ -205,18 +209,6 @@ const axes=()=>defaultAxes.map(([title,body],i)=>{
   return topic?[topic.title,topic.body]:[title,body];
 });
 const ax=i=>axes()[i]?.[0]||'عام';
-// المحاور التي لا لقاء لها بعد. المعرّف ثابت لكل محور فلا يتكرر اللقاء عند إعادة المحاولة.
-const missingTopics=()=>axes().map((a,i)=>[i,a[0]]).filter(([i])=>i>=OLD_AXES&&!D.sessions.some(s=>s.axis===i||s.id==='topic-lesson-'+i));
-const topicsButton=()=>{const n=missingTopics().length;return n?B('topiclessons',`إضافة لقاءات المحاور كمسودات (${n})`):''};
-let addingTopics=false;
-async function addTopicLessons(){
-  let n=Math.max(0,...sess().map(s=>s.n||0)),added=0;
-  for(const [axis,title] of missingTopics()){
-    if(!await save('sessions','topic-lesson-'+axis,{status:'draft',title,date:'',time:'',place:'قاعة المشفى',speaker:'',method:'',notes:'',axis,n:++n}))return;
-    added++;
-  }
-  if(added)toast(`أضيفت مسودات اللقاءات (${added})`);
-}
 const topicList=()=>`<h2 style="margin-top:36px">محاور الدروس</h2><div class="axes">${axes().map(([title,body],i)=>i<OLD_AXES?'':`<div><h3>${E(title)}</h3>${body?`<p>${E(body)}</p>`:''}${B('topic','تعديل المحور','topic'+i,'lnk')}</div>`).join('')}</div>`;
 
 const checkPanel=s=>{if(s.status!=='published')return '';const o=isOpen(s.id);return`<div class="empty" style="margin:0 0 20px">${o?`<p>رمز الحضور، اعرضه في القاعة:</p><p class="big" dir="ltr" style="letter-spacing:.12em;margin:10px 0">${E(o.code)}</p><p class="small mute">يُغلق تلقائيًا الساعة ${E(new Date(o.exp).toLocaleTimeString('ar-SY-u-nu-latn',{hour:'numeric',minute:'2-digit'}))}</p>${B('closecheck','إغلاق التسجيل',s.id)}`:`<p style="margin-bottom:12px">افتح التسجيل ليُدخل الحاضرون رمزًا من هواتفهم خلال ساعتين.</p>${B('opencheck','فتح تسجيل الحضور',s.id,'pri')}`}</div>`};
@@ -255,16 +247,15 @@ admin(){
   ${quizCard()}
   <h3 style="margin-top:32px">إدارة المحتوى</h3><div class="row" style="margin-top:10px">${B('lib','إضافة مادة للمكتبة')}${B('quiz','إضافة سؤال اختبار')}<button type="button" data-act="report">نسخ تقرير الحضور</button><a class="btn" href="#plan">خطة العمل</a></div></section></div>${account()}`},
 sessions(){
-  if(!D.sessions.length)return head('اللقاءات',B('addsess','إضافة لقاء','','pri')+topicsButton())+empty(can?'أضف لقاءً واحفظه كمسودة أو انشره للحاضرين.':'لم تُنشر لقاءات بعد. ستظهر هنا المواعيد وتفاصيل الحضور عند إعلانها.');
   const s=sess().find(x=>x.id===sel)||sess()[0],sv=D.surveys.filter(x=>x.sid===s.id),avg=sv.length?(sv.reduce((t,x)=>t+(+x.rating||0),0)/sv.length).toFixed(1):'';
   const share=s.status==='published'&&s.date&&s.date>=today();
-  return head(E(s.title),B('edit','تعديل اللقاء',s.id)+(share?`<button type="button" data-act="invite" data-id="${E(s.id)}">نسخ الدعوة</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(invitation(s))}" target="_blank" rel="noopener noreferrer">واتساب</a>`:''))+
+  return head(E(s.title),B('edit',s.soon?'إضافة معلومات اللقاء':'تعديل اللقاء',s.id,s.soon?'pri':'')+(share?`<button type="button" data-act="invite" data-id="${E(s.id)}">نسخ الدعوة</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(invitation(s))}" target="_blank" rel="noopener noreferrer">واتساب</a>`:''))+
   `<p class="mute">${E(axes()[s.axis]?.[1]||axes()[s.axis]?.[0])}</p>
   <dl class="facts"><div><dt>التاريخ</dt><dd>${E(fmt(s.date,1))}</dd></div><div><dt>الساعة</dt><dd>${E(s.time||'لم تُحدَّد')}</dd></div><div><dt>المكان</dt><dd>${E(s.place||'لم يُحدَّد')}</dd></div><div><dt>المحاضر</dt><dd>${E(s.speaker||'لم يُحدَّد')}</dd></div><div><dt>أسلوب التقديم</dt><dd>${E(s.method||'لم يُحدَّد')}</dd></div></dl>
   ${s.notes?`<p style="white-space:pre-wrap;max-width:70ch">${E(s.notes)}</p>`:''}
-  ${s.status==='draft'?empty('هذه مسودة لا تظهر للحاضرين. غيّر الحالة إلى منشور لإتاحة اللقاء.'):`<div class="two">${api&&!can?mine(s):`<section>${api?checkPanel(s):''}<div class="row sp"><h3>الحضور</h3><b>${nAtt(s.id)} من ${D.people.length}</b></div>${D.people.length>8?`<input id="find" type="search" aria-label="بحث في الأسماء" placeholder="ابحث عن اسم أو رقم" value="${E(find)}" style="margin:10px 0">`:''}${D.people.length?D.people.filter(p=>D.people.length<9||p.name.includes(find)).map(p=>`<label class="chk"><input type="checkbox" id="c-${E(s.id)}-${E(p.id)}" data-att="${E(p.id)}" data-sid="${E(s.id)}" ${att(s.id,p.id)?'checked':''} ${can?'':'disabled'}><span>${E(p.name)}<br><small class="mute">${E(CATS[p.cat])}</small></span></label>`).join(''):empty('أضف الكوادر أولًا، ثم سجّل حضورهم هنا بلمسة واحدة.',B('person','إضافة أسماء','','pri'))}</section>`}
+  ${s.soon?empty(can?'هذا الباب ظاهر للجميع. أضف الموعد والمحاضر وعناصر الدرس من زر «إضافة معلومات اللقاء».':'ستُعلَن تفاصيل هذا اللقاء قريبًا.'):s.status==='draft'?empty('هذه مسودة لا تظهر للحاضرين. غيّر الحالة إلى منشور لإتاحة اللقاء.'):`<div class="two">${api&&!can?mine(s):`<section>${api?checkPanel(s):''}<div class="row sp"><h3>الحضور</h3><b>${nAtt(s.id)} من ${D.people.length}</b></div>${D.people.length>8?`<input id="find" type="search" aria-label="بحث في الأسماء" placeholder="ابحث عن اسم أو رقم" value="${E(find)}" style="margin:10px 0">`:''}${D.people.length?D.people.filter(p=>D.people.length<9||p.name.includes(find)).map(p=>`<label class="chk"><input type="checkbox" id="c-${E(s.id)}-${E(p.id)}" data-att="${E(p.id)}" data-sid="${E(s.id)}" ${att(s.id,p.id)?'checked':''} ${can?'':'disabled'}><span>${E(p.name)}<br><small class="mute">${E(CATS[p.cat])}</small></span></label>`).join(''):empty('أضف الكوادر أولًا، ثم سجّل حضورهم هنا بلمسة واحدة.',B('person','إضافة أسماء','','pri'))}</section>`}
   <section>${api&&!can?mySurvey(s):`<div class="row sp"><h3>تقييم اللقاء</h3>${api||!heldSession(s)?'':B('survey','تقييم اللقاء',s.id)}</div>${sv.length?`<p style="margin:12px 0"><span class="big">${avg}</span> من 5 <span class="mute">(عدد التقييمات: ${sv.length})</span></p>${[5,4,3,2,1].map(r=>bar(r+' من 5',sv.filter(x=>+x.rating===r).length,sv.length)).join('')}<ul class="list">${sv.filter(x=>x.note).map(x=>`<li>${E(x.note)}${api?`<div>${B('del','حذف','surveys/'+x.id,'lnk del')}</div>`:''}</li>`).join('')}</ul>`:empty('لا توجد تقييمات لهذا اللقاء بعد.')}`}</section></div>`}
-  <div class="row" style="margin-top:28px">${B('addsess','إضافة لقاء')}${topicsButton()}${sess().some(x=>!x.date)&&sess()[0].date?B('weekly','توزيع التواريخ الناقصة أسبوعيًا'):''}${B('del','حذف هذا اللقاء','sessions/'+s.id,'del')}</div>`},
+  <div class="row" style="margin-top:28px">${B('addsess','إضافة لقاء')}${saved()[0]?.date&&saved().some(x=>!x.date)?B('weekly','توزيع التواريخ الناقصة أسبوعيًا'):''}${s.soon?'':B('del','حذف هذا اللقاء','sessions/'+s.id,'del')}</div>`},
 people(){
   const held=sess().filter(heldSession),L=D.people.filter(p=>p.name.includes(find)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   return head('الكوادر والحضور',B('person','إضافة أسماء','','pri')+(D.people.length?'<button type="button" data-act="report">نسخ تقرير الحضور</button>':''))+
@@ -329,8 +320,8 @@ const F={
 topic:{t:'تعديل المحور',c:'program',f:[['title','اسم المحور','req'],['body','وصف المحور (اختياري)','area']],get:id=>program(id)||{id,title:defaultAxes[+id.slice(5)][0],body:defaultAxes[+id.slice(5)][1]}},
 program:{t:'تعديل خطة العمل',c:'program',f:[['body','نص الخطة','reqarea']],get:id=>program(id)||{id,body:defaultPlan()}},
 
-edit:{t:'تعديل اللقاء',c:'sessions',f:[['title','الموضوع','req'],['status','حالة اللقاء',[['draft','مسودة'],['published','منشور'],['completed','منتهٍ (يفتح التقييم ويُحتسب في تقارير الحضور)']]],['n','ترتيب العرض','number'],['date','التاريخ','date'],['time','الساعة','time'],['place','المكان'],['speaker','المحاضر'],['method','طريقة التنفيذ'],['axis','المحور',axO],['notes','ملاحظات أو عناصر الدرس','area']],get:id=>sess().find(s=>s.id===id)},
-addsess:{t:'إضافة لقاء',c:'sessions',f:null,get:()=>({place:'قاعة المشفى',axis:-1,n:Math.max(0,...sess().map(s=>s.n||0))+1})},
+edit:{t:'تعديل اللقاء',c:'sessions',f:[['title','الموضوع','req'],['status','حالة اللقاء',[['draft','مسودة'],['published','منشور'],['completed','منتهٍ (يفتح التقييم ويُحتسب في تقارير الحضور)']]],['n','ترتيب العرض','number'],['date','التاريخ','date'],['time','الساعة','time'],['place','المكان'],['speaker','المحاضر'],['method','طريقة التنفيذ'],['axis','المحور',axO],['notes','ملاحظات أو عناصر الدرس','area']],get:id=>{const{soon,...s}=sess().find(s=>s.id===id);return soon?{...s,status:'published',place:'قاعة المشفى'}:s}},
+addsess:{t:'إضافة لقاء',c:'sessions',f:null,get:()=>({place:'قاعة المشفى',axis:-1,n:Math.max(0,...saved().filter(s=>!s.id.startsWith('topic-lesson-')).map(s=>s.n||0))+1})},
 person:{t:'الكوادر',c:'people',f:[['name','الاسم أو الرقم الوظيفي (كل واحد في سطر)','reqarea'],['cat','الفئة',CATS.map((c,i)=>[i,c])]]},
 survey:{t:'تقييم اللقاء',c:'surveys',f:[['rating','ما مدى استفادتك من اللقاء؟',[[5,'5 - كبيرة جدًا'],[4,'4 - كبيرة'],[3,'3 - متوسطة'],[2,'2 - قليلة'],[1,'1 - لم أستفد']]],['note','ملاحظة أو اقتراح (اختياري)','area']],get:id=>({sid:id,_new:1,...(api?my.sv[id]:{})})},
 ask:{t:'طرح سؤال',c:'questions',f:[['text','السؤال (سيُنشر بعد الإجابة، فتجنّب الأسماء والمعلومات الحسّاسة)','reqarea'],['axis','المحور',axO]],get:()=>({at:Date.now()})},
@@ -436,8 +427,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   }
   if(a0==='reset'){pick={};my.revisions={};my.quiz=pick;keepMy();draw()}
   if(a0==='del'){if(b.disabled)return;const[c,i]=id.split('/');if(confirm(c==='sessions'?'حذف اللقاء وسجل الحضور والتقييمات المرتبطة به نهائيًا؟':'تأكيد الحذف النهائي؟')){b.disabled=true;try{await remove(c,i)}finally{b.disabled=false}}}
-  if(a0==='weekly'){if(b.disabled)return;b.disabled=true;try{let last=null;for(const s of sess()){if(s.date){last=s.date;continue}const d=loc(last);d.setDate(d.getDate()+7);last=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');if(!await save('sessions',s.id,{...s,date:last}))break}}finally{b.disabled=false}}
-  if(a0==='topiclessons'){if(addingTopics)return;addingTopics=true;try{await submitting(b,'جارٍ الإضافة…',addTopicLessons)}finally{addingTopics=false}return}
+  if(a0==='weekly'){if(b.disabled)return;b.disabled=true;try{let last=null;for(const s of saved()){if(s.date){last=s.date;continue}const d=loc(last);d.setDate(d.getDate()+7);last=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');if(!await save('sessions',s.id,{...s,date:last}))break}}finally{b.disabled=false}}
   if(a0==='invite')copy(invitation(sess().find(x=>x.id===id)));
   if(a0==='share'){const x=D.library.find(x=>x.id===id);copy([x.title,x.body,x.url].filter(Boolean).join('\n\n'))}
   if(a0==='report')copy('تقرير الحضور\n'+sess().filter(heldSession).map(s=>`\n${s.title} (${fmt(s.date)}): ${nAtt(s.id)} من ${D.people.length}\n`+D.people.filter(p=>att(s.id,p.id)).map(p=>'- '+p.name).join('\n')).join('\n'));
@@ -488,7 +478,7 @@ addEventListener('hashchange',async()=>{
   progress(1);
   try{
     await load();
-    if(route===location.hash&&route.startsWith('#sessions/')&&route.slice(10)!==sel&&D.sessions.some(s=>s.id===route.slice(10))){
+    if(route===location.hash&&route.startsWith('#sessions/')&&route.slice(10)!==sel&&sess().some(s=>s.id===route.slice(10))){
       sel=route.slice(10);draw();
     }
     calm();
