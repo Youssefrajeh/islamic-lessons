@@ -249,8 +249,10 @@ admin(){
 sessions(){
   const s=sess().find(x=>x.id===sel)||sess()[0],sv=D.surveys.filter(x=>x.sid===s.id),avg=sv.length?(sv.reduce((t,x)=>t+(+x.rating||0),0)/sv.length).toFixed(1):'';
   const share=s.status==='published'&&s.date&&s.date>=today();
+  const topic=axes()[s.axis],description=topic?.[1]||topic?.[0];
   return head("تفاصيل اللقاء",B('edit',s.soon?'إضافة معلومات اللقاء':'تعديل اللقاء',s.id,s.soon?'pri':'')+(share?`<button type="button" data-act="invite" data-id="${E(s.id)}">نسخ الدعوة</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(invitation(s))}" target="_blank" rel="noopener noreferrer">واتساب</a>`:''))+
-  `<p class="mute">${E(axes()[s.axis]?.[1]||axes()[s.axis]?.[0])}</p>
+  `<h3 class="lesson-title">${E(s.title)}</h3>
+  ${description&&description!==s.title?`<p class="mute">${E(description)}</p>`:''}
   <dl class="facts"><div><dt>التاريخ</dt><dd>${E(fmt(s.date,1))}</dd></div><div><dt>الساعة</dt><dd>${E(s.time||'لم تُحدَّد')}</dd></div><div><dt>المكان</dt><dd>${E(s.place||'لم يُحدَّد')}</dd></div><div><dt>المحاضر</dt><dd>${E(s.speaker||'لم يُحدَّد')}</dd></div><div><dt>أسلوب التقديم</dt><dd>${E(s.method||'لم يُحدَّد')}</dd></div></dl>
   ${s.notes?`<p style="white-space:pre-wrap;max-width:70ch">${E(s.notes)}</p>`:''}
   ${s.soon?empty(can?'هذا الباب ظاهر للجميع. أضف الموعد والمحاضر وعناصر الدرس من زر «إضافة معلومات اللقاء».':'ستُعلَن تفاصيل هذا اللقاء قريبًا.'):s.status==='draft'?empty('هذه مسودة لا تظهر للحاضرين. غيّر الحالة إلى منشور لإتاحة اللقاء.'):`<div class="two">${api&&!can?mine(s):`<section>${api?checkPanel(s):''}<div class="row sp"><h3>الحضور</h3><b>${nAtt(s.id)} من ${D.people.length}</b></div>${D.people.length>8?`<input id="find" type="search" aria-label="بحث في الأسماء" placeholder="ابحث عن اسم أو رقم" value="${E(find)}" style="margin:10px 0">`:''}${D.people.length?D.people.filter(p=>D.people.length<9||p.name.includes(find)).map(p=>`<label class="chk"><input type="checkbox" id="c-${E(s.id)}-${E(p.id)}" data-att="${E(p.id)}" data-sid="${E(s.id)}" ${att(s.id,p.id)?'checked':''} ${can?'':'disabled'}><span>${E(p.name)}<br><small class="mute">${E(CATS[p.cat])}</small></span></label>`).join(''):empty('أضف الكوادر أولًا، ثم سجّل حضورهم هنا بلمسة واحدة.',B('person','إضافة أسماء','','pri'))}</section>`}
@@ -322,16 +324,23 @@ function renderFeature(s){
   $('.quick a[href="#quiz"]').childNodes[1].textContent=can?'الاختبارات':'اختبر نفسك';
 }
 // Keep horizontal swiping on the featured lesson without blocking vertical scrolling.
-let startTouch;
-$('.scene').addEventListener('touchstart',e=>{
-  startTouch=e.touches.length===1?e.touches[0]:null;
-},{passive:true});
-$('.scene').addEventListener('touchend',e=>{
-  if(!startTouch)return;
-  const end=e.changedTouches[0],dx=end.clientX-startTouch.clientX,dy=end.clientY-startTouch.clientY;
-  startTouch=null;
-  if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))$(`[data-act="go"][data-id="${dx>0?1:-1}"]`).click();
-},{passive:true});
+const scene=$('.scene');
+let swipeStart;
+scene.addEventListener('pointerdown',e=>{
+  swipeStart=null;
+  if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+  swipeStart=e;
+  scene.setPointerCapture(e.pointerId);
+});
+scene.addEventListener('pointercancel',()=>{swipeStart=null});
+scene.addEventListener('pointerup',e=>{
+  if(swipeStart?.pointerId!==e.pointerId)return;
+  const dx=e.clientX-swipeStart.clientX,dy=e.clientY-swipeStart.clientY;
+  swipeStart=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(dy)){
+    $('.swipe [data-id="'+(dx>0?1:-1)+'"]').click();
+  }
+});
 
 const view=()=>{let h=location.hash.slice(1);if(h.startsWith('sessions/'))h='sessions';if(h==='login')h='admin';if(!Object.hasOwn(V,h))h='';if(!api)return V[h]&&!['admin','login'].includes(h)?h:'sessions';if(h==='admin'||!h)return can?'admin':h?'login':'sessions';return V[h]&&(can||h!=='people')?h:'sessions'};
 function draw(){
