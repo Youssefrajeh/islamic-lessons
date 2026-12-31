@@ -20,7 +20,7 @@ const password = randomBytes(18).toString('hex');
 let browser, server, client, admin, mobile, second, origin;
 const errors = [];
 const clicked = new Set();
-const types = {html:'text/html; charset=utf-8',js:'application/javascript',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json'};
+const types = {css:'text/css',svg:'image/svg+xml',html:'text/html; charset=utf-8',js:'application/javascript',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json'};
 
 async function serve(req,res){
   for(const {key,value} of headers)res.setHeader(key,value);
@@ -33,7 +33,7 @@ async function serve(req,res){
     return handler(req,res);
   }
   const name=req.url.slice(1)||'index.html';
-  if(!/^(index\.html|website\.js|site\.webmanifest|icons\/[a-z0-9-]+\.png|icon\.png|logo\.png|fonts\/plex-arabic-[457]00\.woff2)$/.test(name)){
+  if(!/^(index\.html|emerald\.css|sky\.svg|website\.js|site\.webmanifest|icons\/[a-z0-9-]+\.png|icon\.png|logo\.png|fonts\/plex-arabic-[457]00\.woff2)$/.test(name)){
     res.writeHead(404);res.end();return;
   }
   res.setHeader('Content-Type',types[name.split('.').pop()]);
@@ -115,7 +115,14 @@ async function main(){
   assert.equal(await second.locator('#note').textContent(),'');
   assert.ok(await second.isVisible('#hero'));
   await go(mobile,'sessions');
-  assert.equal(await mobile.locator('.slide').count(),12);
+  assert.equal(await mobile.locator('#schedule option').count(),12);
+  await mobile.emulateMedia({colorScheme:'light'});
+  await mobile.reload();await idle(mobile);
+  await mobile.click('#theme');
+  assert.equal(await mobile.locator('html').getAttribute('data-theme'),'dark');
+  assert.equal(await mobile.locator('.quick a').count(),4);
+  await mobile.click('#details');
+  assert.ok(await mobile.locator('#view:focus').count());
   await login(process.env.SETUP_KEY);
   await submit(admin,{old:process.env.SETUP_KEY,password});
   await action(admin,'logout');
@@ -133,7 +140,7 @@ async function main(){
   await go(admin,'sessions');
   await form(admin,'addsess',{title:'لقاء أول',date:'2099-01-21',time:'11:15',method:'محاضرة',axis:'6'});
   await go(mobile,'sessions');
-  assert.equal(await mobile.locator('.slide').count(),12,'a draft must not appear, and its topic door stays');
+  assert.equal(await mobile.locator('#schedule option').count(),12,'a draft must not appear, and its topic door stays');
   await form(admin,'edit',{status:'published'});
   assert.ok((await admin.getByText('واتساب',{exact:true}).getAttribute('href')).startsWith('https://wa.me/?text='));
   await action(admin,'invite');
@@ -143,7 +150,8 @@ async function main(){
   await action(admin,'weekly');
   assert.ok(await rows('sessions').findOne({date:'2099-01-28'}));
   await action(admin,'go','[data-id="-1"]');
-  await action(admin,'sel');
+  await admin.selectOption('#schedule',{index:0});
+  assert.equal(await admin.locator('.scene h1').innerText(),'لقاء أول');
   await action(admin,'opencheck');
   const pin=(await rows('checkins').findOne()).code;
   const sid=(await rows('checkins').findOne())._id;
@@ -243,7 +251,7 @@ async function main(){
   assert.equal(await rows('staff').countDocuments(),1);
   const saved=await rows('sessions').countDocuments();
   await Promise.all([admin,mobile].map(p=>go(p,'sessions/topic-lesson-8')));
-  for(const p of [admin,mobile])assert.equal(await p.locator('.slide').count(),saved+12);
+  for(const p of [admin,mobile])assert.equal(await p.locator('#schedule option').count(),saved+12);
   assert.equal(await mobile.locator('#view [data-act=edit]').count(),0);
   assert.match(await mobile.locator('#view').innerText(),/ستُعلَن تفاصيل/);
   await form(admin,'edit',{speaker:'محاضر المحور',date:'2099-03-05'});
@@ -251,7 +259,7 @@ async function main(){
   assert.equal(lesson.status,'published');assert.equal(lesson.axis,8);
   assert.equal(await rows('sessions').countDocuments(),saved+1);
   await mobile.reload();await idle(mobile);
-  assert.equal(await mobile.locator('.slide').count(),saved+12);
+  assert.equal(await mobile.locator('#schedule option').count(),saved+12);
   assert.match(await mobile.locator('#view').innerText(),/محاضر المحور/);
   console.log('PASS topic doors: 12 visible to everyone, information saved under a door');
   await go(admin,'people');
@@ -265,8 +273,8 @@ async function main(){
 }
 try{await main()}catch(e){
   console.error(e.message,e.stack?.split('\n').filter(x=>x.includes('audit.mjs')).join('\n'),errors);
-  for(const p of [admin,mobile,second])if(p)console.error(p.url(),(await p.locator('#view').innerText()).slice(0,95),await p.locator('#ferr').textContent(),await p.locator('#note').textContent());
   process.exitCode=1;
+  for(const p of [admin,mobile,second])if(p&&p.url()!=='about:blank')console.error(p.url(),(await p.locator('#view').innerText()).slice(0,95),await p.locator('#ferr').textContent(),await p.locator('#note').textContent());
 }finally{
   await browser?.close();
   server?.close();

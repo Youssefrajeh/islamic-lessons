@@ -10,7 +10,7 @@ const RISK=[['ضعف الحضور','التنسيق مع الإدارة لتحد�
 const TYPES=['مقطع','نشرة شهرية','كتيب','رسالة توجيهية'];
 // ===== التخزين: واجهة MongoDB إن كانت مضبوطة، وإلا فهذا المتصفح فقط =====
 const COLS=['program','sessions','people','attendance','surveys','questions','library','quiz'],D=Object.fromEntries(COLS.map(c=>[c,[]]));
-let ready=false,can=false,api=false,me=null,gate='',token='',writes=0,lastState='',sel='',pick={},find='',form=null,shown='',arcHtml='';
+let ready=false,can=false,api=false,me=null,gate='',token='',writes=0,lastState='',sel='',pick={},find='',form=null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const note=t=>$('#note').textContent=t;
 let pending=0;
@@ -249,7 +249,7 @@ admin(){
 sessions(){
   const s=sess().find(x=>x.id===sel)||sess()[0],sv=D.surveys.filter(x=>x.sid===s.id),avg=sv.length?(sv.reduce((t,x)=>t+(+x.rating||0),0)/sv.length).toFixed(1):'';
   const share=s.status==='published'&&s.date&&s.date>=today();
-  return head(E(s.title),B('edit',s.soon?'إضافة معلومات اللقاء':'تعديل اللقاء',s.id,s.soon?'pri':'')+(share?`<button type="button" data-act="invite" data-id="${E(s.id)}">نسخ الدعوة</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(invitation(s))}" target="_blank" rel="noopener noreferrer">واتساب</a>`:''))+
+  return head("تفاصيل اللقاء",B('edit',s.soon?'إضافة معلومات اللقاء':'تعديل اللقاء',s.id,s.soon?'pri':'')+(share?`<button type="button" data-act="invite" data-id="${E(s.id)}">نسخ الدعوة</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(invitation(s))}" target="_blank" rel="noopener noreferrer">واتساب</a>`:''))+
   `<p class="mute">${E(axes()[s.axis]?.[1]||axes()[s.axis]?.[0])}</p>
   <dl class="facts"><div><dt>التاريخ</dt><dd>${E(fmt(s.date,1))}</dd></div><div><dt>الساعة</dt><dd>${E(s.time||'لم تُحدَّد')}</dd></div><div><dt>المكان</dt><dd>${E(s.place||'لم يُحدَّد')}</dd></div><div><dt>المحاضر</dt><dd>${E(s.speaker||'لم يُحدَّد')}</dd></div><div><dt>أسلوب التقديم</dt><dd>${E(s.method||'لم يُحدَّد')}</dd></div></dl>
   ${s.notes?`<p style="white-space:pre-wrap;max-width:70ch">${E(s.notes)}</p>`:''}
@@ -274,6 +274,65 @@ plan(){
   const custom=program('plan');
   return head('خطة العمل',B('program','تعديل الخطة','plan','pri'))+
     (custom?`<p style="white-space:pre-wrap;max-width:70ch">${E(custom.body)}</p>`:`<p style="max-width:70ch;margin-top:10px">${planIntro}</p><div class="axes">${PLAN.map(p=>`<div><h3>${p[0]}</h3><ul class="pl">${p[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}<div><h3>المخاطر وطرق معالجتها</h3>${RISK.map(r=>`<p style="margin-top:12px"><b class="del">${r[0]}</b><br>${r[1]}</p>`).join('')}</div></div><p style="max-width:70ch;margin-top:32px">${planEnd}</p>`)+topicList()}};
+
+const theme=$('#theme');
+function setTheme(dark){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  theme.setAttribute('aria-pressed',String(dark));
+  theme.setAttribute('aria-label','الوضع الداكن');
+  theme.querySelector('path').setAttribute('d',dark
+    ? 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'
+    : 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z');
+}
+let dark=matchMedia('(prefers-color-scheme: dark)').matches;
+try{const pref=localStorage.getItem('durus-theme');if(pref)dark=pref==='dark'}catch{}
+setTheme(dark);
+theme.onclick=()=>{
+  setTheme(document.documentElement.dataset.theme!=='dark');
+  try{localStorage.setItem('durus-theme',document.documentElement.dataset.theme)}catch{}
+};
+
+const shortcuts=[['questions','اطرح سؤالًا'],['library','المكتبة'],['quiz','اختبر نفسك'],['plan','خطة الدروس']];
+for(const [route,label] of shortcuts){
+  const link=$(`nav a[href="#${route}"]`).cloneNode(true);
+  link.lastChild.textContent=label;
+  const arrow=document.createElement('span');
+  arrow.setAttribute('aria-hidden','true');
+  arrow.textContent='←';
+  link.append(arrow);
+  $('.quick').append(link);
+}
+$('#details').onclick=()=>{
+  $('#view').focus({preventScroll:true});
+  $('#view').scrollIntoView({block:'start'});
+};
+function renderFeature(s){
+  $('.status').textContent=statusLabel(s);
+  $('.scene h1').textContent=s.title;
+  $('#next').textContent=[s.date&&fmt(s.date,1),s.time,s.place].filter(Boolean).join('  ·  ')||s.method||'';
+  const primary=$('#primary');
+  let action='';
+  if(api&&!can){
+    if(heldSession(s))action=BA('survey',my.sv[s.id]?'تعديل تقييمي':'تقييم اللقاء',s.id,'gold');
+    else if(isOpen(s.id))action=my.att[s.id]?'<strong>✓ تم تسجيل حضورك</strong>':BA('checkin','تسجيل حضوري',s.id,'gold');
+  }
+  primary.hidden=!action;
+  primary.innerHTML=action;
+  $('.quick a[href="#questions"]').childNodes[1].textContent=can?'الأسئلة':'اطرح سؤالًا';
+  $('.quick a[href="#quiz"]').childNodes[1].textContent=can?'الاختبارات':'اختبر نفسك';
+}
+// Keep horizontal swiping on the featured lesson without blocking vertical scrolling.
+let startTouch;
+$('.scene').addEventListener('touchstart',e=>{
+  startTouch=e.touches.length===1?e.touches[0]:null;
+},{passive:true});
+$('.scene').addEventListener('touchend',e=>{
+  if(!startTouch)return;
+  const end=e.changedTouches[0],dx=end.clientX-startTouch.clientX,dy=end.clientY-startTouch.clientY;
+  startTouch=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))$(`[data-act="go"][data-id="${dx>0?1:-1}"]`).click();
+},{passive:true});
+
 const view=()=>{let h=location.hash.slice(1);if(h.startsWith('sessions/'))h='sessions';if(h==='login')h='admin';if(!Object.hasOwn(V,h))h='';if(!api)return V[h]&&!['admin','login'].includes(h)?h:'sessions';if(h==='admin'||!h)return can?'admin':h?'login':'sessions';return V[h]&&(can||h!=='people')?h:'sessions'};
 function draw(){
   const v=view(),f=document.activeElement?.id,pos=f==='find'?$('#find').selectionStart:0;
@@ -287,24 +346,17 @@ function draw(){
   const S=sess(),u=upcoming();
   if(!sel&&location.hash.startsWith('#sessions/'))sel=location.hash.slice(10);
   if(!S.some(s=>s.id===sel))sel=(S.find(s=>isOpen(s.id))||u||S[0])?.id||'';
-  $('#arc').hidden=!S.length;$('.swipe').hidden=S.length<2;
-  $('#hero').classList.toggle('blank',!S.length);
-  $('#hero').classList.toggle('single',S.length===1);
+  $('.chooser').hidden=S.length<2;
   const schedule=$('#schedule');
   schedule.hidden=S.length<2;
   schedule.innerHTML=S.map(s=>`<option value="${E(s.id)}">${E(statusLabel(s))} · ${E(s.title)}</option>`).join('');
   schedule.value=sel;
   $('#hero').hidden=v!=='sessions';
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  const selected=S.find(s=>s.id===sel);
-  $('#next').textContent=selected?[statusLabel(selected),selected.title,selected.date&&fmt(selected.date,1),selected.time,selected.place].filter(Boolean).join(' · '):'';
-  const A=$('#arc'),html=S.map(s=>`<div class="slide"><button type="button" class="a" id="a-${E(s.id)}" data-act="sel" data-id="${E(s.id)}"><svg aria-hidden="true"><use href="#door"/></svg><span><b>${E(s.title)}</b><i>${E(s.method)}</i><i>${E(fmt(s.date))}</i></span></button></div>`).join('');
-  if(html!==arcHtml){A.innerHTML=arcHtml=html;shown=''}
-  A.querySelectorAll('.a').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===sel));
-  const at=S.findIndex(s=>s.id===sel);$('#dots').innerHTML=S.length>10?(at+1)+' / '+S.length:S.map((_,i)=>`<i class="${i===at?'on':''}"></i>`).join('');
+  const at=S.findIndex(s=>s.id===sel);
+  if(v==='sessions'&&at>=0)renderFeature(S[at]);
+  $('#dots').textContent=(at+1)+' / '+S.length;
   document.querySelectorAll('[data-act=go]').forEach(b=>b.disabled=!S[at+ +b.dataset.id]);
-  if(v!=='sessions')shown='';
-  if(shown!==sel&&v==='sessions'){shown=sel;const e=A.querySelector('[aria-pressed=true]');if(e){const x=e.getBoundingClientRect(),y=A.getBoundingClientRect();A.scrollBy({left:x.left+x.width/2-y.left-y.width/2,behavior:'instant'})}}
   if(!(v==='login'&&$('#gate'))&&!(v==='privacy'&&$('#view .policy')))$('#view').innerHTML=V[v]();
   if(previousFilter&&$('#filter')){
     $('#filter').value=previousFilter;
@@ -409,7 +461,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a0==='logout'){call('logout').catch(()=>{});return signOut()}
   if(a0==='opencheck'||a0==='closecheck')return submitting(b,'جارٍ التحديث…',()=>act('open',{sid:id,on:a0==='opencheck'}))
   if(a0==='go'){const S=sess(),n=S[S.findIndex(s=>s.id===sel)+ +id];if(n){sel=n.id;draw()}return}
-  if(a0==='sel'){sel=id;draw()}
   if(a0==='pick'){
     if(b.disabled||id in pick)return;
     const answer=+b.dataset.i,revision=D.quiz.find(q=>q.id===id)?.revision||'';
@@ -461,11 +512,6 @@ document.addEventListener('submit',e=>{
     }catch(error){const g=$('#gerr');if(g)g.textContent=why(error)}
   });
 });
-// على الهاتف: السحب إلى باب آخر يعرض تفاصيل لقائه
-let swipeFrame=0;$('#arc').addEventListener('scroll',()=>{swipeFrame||=requestAnimationFrame(()=>{swipeFrame=0;
-  const A=$('#arc');if($('#hero').hidden||!matchMedia('(max-width:760px)').matches)return;
-  const y=A.getBoundingClientRect(),m=y.left+y.width/2,b=[...A.querySelectorAll('.a')].find(b=>{const x=b.parentElement.getBoundingClientRect();return x.left<=m&&x.right>m});
-  if(b&&b.dataset.id!==sel){sel=shown=b.dataset.id;draw()}})},{passive:true});
 addEventListener('hashchange',async()=>{
   find='';
   if(location.hash.startsWith('#sessions'))sel='';
